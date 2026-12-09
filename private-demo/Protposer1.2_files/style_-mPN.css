@@ -20,17 +20,29 @@ body#formBody{
     min-height: 100vh;
 }
 
-h1.navbar-brand{
+/* h1.navbar-brand{
     font-family: 'Space Grotesk', sans-serif!important;
     font-size: 40px;
     font-weight: bold;
     padding-bottom: 0;
     margin-right: 1.5em;
-/*    color: #ef8c55;*/
-
     color: rgb(40, 193, 75);
     text-shadow: 0 0 7px #fff;
     margin-bottom: 15px;    
+} */
+/*    color: #ef8c55;*/
+h1.navbar-brand,
+h1.navbar-brand:hover,
+h1.navbar-brand:focus {
+    font-family: 'Space Grotesk', sans-serif !important;
+    font-size: 40px;
+    font-weight: bold;
+    padding-bottom: 0;
+    margin-right: 1.5em;
+    color: rgb(40, 193, 75);
+    text-shadow: 0 0 7px #fff;
+    margin-bottom: 15px;
+    cursor: default;
 }
 
 .text-brand{
