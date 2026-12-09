@@ -287,7 +287,7 @@ div[id$="_glowDiv"]{
 .mutation-table table tbody td{background-color:transparent;border:0;padding:14px 6px}
 .mutation-table table tbody td{border-left:1px #ccc dashed}
 .mutation-table table tbody td:first-child{border-left:0;font-weight:700;color: rgb(40, 193, 75); cursor: pointer;}
-.mutation-table table tbody td:first-child:hover;{color: #ec7622;}
+/* .mutation-table table tbody td:first-child:hover;{color: #ec7622;} */
 .mutation-table table tbody td:nth-child(2){background-color:#e8e8e8}
 .mutation-table table tbody td[bgcolor~=green],
 .mutation-table table tbody td[bgcolor~=orange],
