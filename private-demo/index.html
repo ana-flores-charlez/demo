@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en" class="main">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1"> 
+  <meta name="description" content=""> 
+  <meta name="keywords" content="">
+  <meta name="robots" content="index, follow">
+  <meta name="copyright" content="BIFI">        
+
+  <title>Protposer 1.2</title>   
+
+  <link href="Protposer1.2_files/bootstrap.min_-mPN.css" rel="stylesheet">
+  <link href="Protposer1.2_files/bootstrap-icons.min_-mPN.css" rel="stylesheet">
+  <link href="Protposer1.2_files/css2_002_-mPN.css" rel="stylesheet">
+  <link href="Protposer1.2_files/css2_-mPN.css" rel="stylesheet">
+  <link href="Protposer1.2_files/style_-mPN.css" rel="stylesheet">       
+
+  <!-- ==================== WIDGET DEMO PROTPOSER STYLES ==================== -->
+  <style>
+    .modal { z-index: 100010 !important; }
+    .modal-backdrop { z-index: 100005 !important; }
+
+    /* --- POPUP NORMAL (pasos 1 a 6): igual que index-2, boton debajo del texto --- */
+    #demo-tooltip, #demo-start {
+      position: absolute;
+      z-index: 100000;
+      background: #ffffff;
+      border: 2px solid #0056b3;
+      border-radius: 8px;
+      padding: 14px 18px;
+      box-shadow: 0px 8px 25px rgba(0,0,0,0.25);
+      font-family: Arial, sans-serif;
+      max-width: 320px;
+      display: none;
+      transition: all 0.25s ease-in-out;
+    }
+    #demo-tooltip h5, #demo-start h5 {
+      margin: 0 0 6px 0;
+      color: #0056b3;
+      font-size: 15px;
+      font-weight: bold;
+    }
+    #demo-tooltip #tooltip-desc, #demo-start p {
+      font-size: 15px;
+      color: #444;
+      margin: 0 0 12px 0;
+      line-height: 1.4;
+    }
+    #demo-tooltip button, #demo-start button {
+      background: #28a745;
+      color: white;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 5px;
+      font-weight: bold;
+      font-size: 13px;
+      cursor: pointer;
+      width: 100%;
+      transition: background 0.2s;
+    }
+    #demo-tooltip button:hover, #demo-start button:hover { background: #218838; }
+
+    /* --- POPUP INICIAL (Start): horizontal, texto a la izquierda y boton a la derecha --- */
+    #demo-start {
+      max-width: 450px;
+      padding: 14px 18px;
+    }
+    #demo-start .start-content {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    #demo-start .start-text { flex: 1; }
+    #demo-start h5 { font-size: 17px; }
+    #demo-start p { font-size: 14.5px; margin: 0; line-height: 1.45; }
+    #demo-start button {
+      width: auto;
+      white-space: nowrap;
+      flex-shrink: 0;
+      padding: 9px 22px;
+      font-size: 15px;
+    }
+
+    /* Flecha apuntadora CSS */
+    .demo-pop::before {
+      content: "";
+      position: absolute;
+      border-style: solid;
+      display: block;
+      width: 0;
+      z-index: 100001;
+    }
+    .demo-pop.no-arrow::before { display: none !important; }
+
+    /* Flecha cuando el tooltip se ubica ARRIBA del elemento */
+    .demo-pop.arrow-bottom::before {
+      bottom: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 12px 8px 0 8px;
+      border-color: #0056b3 transparent transparent transparent;
+    }
+    /* Flecha cuando el tooltip se ubica a la DERECHA del campo */
+    .demo-pop.arrow-left::before {
+      top: 50%;
+      left: -12px;
+      transform: translateY(-50%);
+      border-width: 8px 12px 8px 0;
+      border-color: transparent #0056b3 transparent transparent;
+    }
+    /* Flecha cuando el tooltip se ubica a la IZQUIERDA del campo */
+    .demo-pop.arrow-right::before {
+      top: 50%;
+      right: -12px;
+      transform: translateY(-50%);
+      border-width: 8px 0 8px 12px;
+      border-color: transparent transparent transparent #0056b3;
+    }
+    /* Resaltado del campo activo */
+    .demo-active-field {
+      outline: 3px solid #28a745 !important;
+      box-shadow: 0 0 12px rgba(40, 167, 69, 0.6) !important;
+    }
+    .demo-icon { height: 1.2em; width: auto; vertical-align: -0.2em; margin-right: 6px; }
+
+    /* Add inside <style> */
+    #demo-tooltip ul {
+      margin: 6px 0 12px 0;
+      padding-left: 18px;
+      font-size: 13.5px;
+      color: #444;
+      line-height: 1.4;
+    }
+    #demo-tooltip li {
+      margin-bottom: 4px;
+    }
+
+    /* Custom tight outline overlay for Step 2 radio options */
+    #demo-radio-highlight {
+      position: absolute;
+      pointer-events: none;
+      z-index: 99999;
+      border-radius: 6px;
+      outline: 3px solid #28a745;
+      box-shadow: 0 0 12px rgba(40, 167, 69, 0.6);
+      display: none;
+    }
+        
+  </style>
+</head>
+
+<body id="formBody" class="container">
+
+  <!-- Popup inicial (Start) -->
+  <div id="demo-start" class="demo-pop arrow-bottom">
+    <div class="start-content">
+      <div class="start-text">
+        <h5><img class="demo-icon" src="Protposer1.2_files/flavodoxina_opaca_2.png" alt=""> Interactive Demo</h5>
+        <p>Welcome to the Protposer demo! Click Start to begin the guided interactive demo.</p>
+      </div>
+      <button id="start-btn" onclick="avanzarDemo()">Start</button>
+    </div>
+  </div>
+
+  <!-- Popup normal (pasos 1 a 6): boton debajo del texto -->
+  <!-- <div id="demo-tooltip" class="demo-pop arrow-right">
+    <h5 id="tooltip-title"><img class="demo-icon" src="Protposer1.2_files/flavodoxina_opaca_2.png" alt=""> Step 1</h5>
+    <p id="tooltip-desc">...</p>
+    <button id="tooltip-btn" onclick="avanzarDemo()">Next ▶</button>
+  </div> -->
+  <!-- Popup normal (pasos 1 a 6): boton debajo del texto -->
+  <div id="demo-tooltip" class="demo-pop arrow-right">
+    <h5 id="tooltip-title"><img class="demo-icon" src="Protposer1.2_files/flavodoxina_opaca_2.png" alt=""><span id="tooltip-title-text">Step 1</span></h5>
+    <div id="tooltip-desc" class="tooltip-body">...</div> 
+    <div class="d-flex gap-2">
+      <button id="prev-btn" type="button" onclick="retrocederDemo()" style="background: #6c757d;">◀ Go Back</button>
+      <button id="tooltip-btn" type="button" onclick="avanzarDemo()">Next ▶</button>
+    </div>
+  </div>
+
+  <div id="demo-radio-highlight"></div>
+
+  <!-- Contenedor Principal Centrado para la Web -->
+  <div class="container">
+
+    <!-- Contenedor para mostrar los Resultados Incrustados al finalizar -->
+    <div id="results-container" class="d-none my-4">
+      <div class="card shadow-lg mb-4">
+        <div class="card-header bg-success text-white d-flex justify-content-between align-items-center py-3">
+          <h5 class="m-0">📊 Protposer Results View</h5>
+          <button class="btn btn-sm btn-outline-light" onclick="reiniciarDemo()">🔄 Begin demo</button>
+        </div>
+
+        <!-- Flat, seamless citation section matching page theme -->
+        <div class="px-4 py-3 border-bottom shadow-sm position-relative d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3" style="background-color: rgba(25, 135, 84, 0.04); z-index: 1;">
+          <div>
+            <h6 class="card-subtitle text-success fw-bold mb-1">
+              Validated Reference Case Study
+            </h6>
+            <p class="mb-1 text-dark" style="font-size: 0.95rem; line-height: 1.5;">
+              The results displayed below correspond to our peer-reviewed validation study on <strong>apoflavodoxin</strong> (PDB ID: <strong>1FLV</strong>).
+            </p>
+            <div class="text-secondary" style="font-size: 0.875rem;">
+              <strong>Citation:</strong> <em>International Journal of Biological Macromolecules</em> 331 (2025), 148333. 
+              <span class="ms-1">DOI: <a href="https://www.sciencedirect.com/science/article/pii/S0141813025088907" target="_blank" rel="noopener noreferrer" class="text-success fw-semibold text-decoration-none">10.1016/j.ijbiomac.2025.148333</a></span>
+            </div>
+          </div>
+          <div class="flex-shrink-0">
+            <a href="https://www.sciencedirect.com/science/article/pii/S0141813025088907" target="_blank" rel="noopener noreferrer" class="btn btn-outline-success btn-sm px-3 py-2 fw-semibold">
+              View Publication
+            </a>
+          </div>
+        </div>
+
+        <div class="card-body p-0">
+          <iframe id="results-iframe" src="" style="width: 100%; height: 750px; border: none;"></iframe>
+        </div>
+      </div>
+    </div>
+    <!-- Fin #results-container -->
+
+    <!-- Contenido Principal de la Web -->
+    <div id="main-page-content">
+      
+      <nav class="navbar navbar-expand-lg mt-3">
+        <div class="container-fluid p-0">
+          <h1 class="navbar-brand" href="#">Protposer</h1>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+          </button>
+          <div class="collapse navbar-collapse" id="navbarSupportedContent">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+              <li class="nav-item"><a class="nav-link active" aria-current="page" href="https://protposer.bifi.es/">Home</a></li>
+              <li class="nav-item"><a class="nav-link" href="https://protposer.bifi.es/help.php">Help</a></li>
+              <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Other Servers</a>
+                <ul class="dropdown-menu">
+                  <li><a class="dropdown-item" href="https://pirepred.bifi.es/">PirePred</a></li>
+                  <li><a class="dropdown-item" href="https://lips.bifi.es/">Lips</a></li>
+                  <li><hr class="dropdown-divider"></li>
+                  <li><a class="dropdown-item" href="http://webapps.bifi.es/">Webapps</a></li>
+                </ul>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </nav>
+
+      <div class="mb-4 mt-3"> 
+        <div class="row pb-3">
+          <div class="col-7">          
+            <div class="me-4">
+              <h4 class="fw-light lh-16"><b>Proposal of potentially stabilizing mutations</b></h4>     
+              <p class="fw-light mt-5 lh-16">Protposer is a protein stabilization tool that analyses PDB files and sequence databases in search for wild type amino acid residues providing opportunities for thermostabilization. Protposer <b>proposes a list of point mutations</b> that are likely to increase protein stability by at least 0.5 kcal/mol. To do so, it searches for divergences from ancestral or consensus sequences, from ideal alpha-helix composition or average solvent exposure of polar or apolar residues, and for the presence of cavities, electrostatic imbalance or acidic H-bonds. Protposer finds weak spots in the structure, generates and evaluates replacements, and estimates their probability of being stabilizing, using a machine learning logistic regression model.</p>
+              <p class="fw-light mt-2 lh-16">Protposer users can indicate a PDB ID code or upload their own PDB file. The results are shown in an HTML summary, containing the proposed mutations, the reason why they are proposed, and how they scored for different features.</p>
+              <p><button id="registerLink" data-bs-toggle="modal" data-bs-target="#modal-register" class="btn btn-outline-primary btn-sm"><b>CONTACT US</b></button><span class="ms-3">for free to get your free academic license now.</span></p>
+              <p><button id="contactLink" data-bs-toggle="modal" data-bs-target="#modal-contact" class="btn btn-outline-primary btn-sm"><b>CONTACT US</b></button><span class="ms-3">for a commercial use of Protposer</span></p>
+              <img class="img-fluid align-form" src="Protposer1.2_files/prot-h_-mPN.png" alt="Protposer process">
+            </div>
+          </div>
+          
+          <div class="col-5 d-flex align-items-end">
+            <form id="proteins" class="ms-2" enctype="multipart/form-data" autocomplete="off">
+              <div id="inputStructure" class="card">
+                <div class="card-header">Complete with a PDB or AlphaFold code, or Upload a PDB file</div>
+                <div class="card-body">
+                  <div class="mt-2 mb-2">
+                    <h6 class="card-subtitle text-brand mt-2 mb-2">Title for this job</h6>
+                    <div class="position-relative">
+                      <input class="w-big" type="text" name="jobname" id="jobname" minlength="1" maxlength="90" required="">
+                    </div>                        
+                  </div>
+                  <div id="inputTypeSection" class="mb-2 mt-4 p-2 rounded">                                                
+                    <div class="row">
+                      <div class="col-9"><h6 class="card-subtitle text-brand mt-2 mb-2">Input type</h6></div>
+                      <div class="col-3"><h6 class="card-subtitle text-brand mt-2 mb-2">Select Chain</h6></div>
+                    </div>
+                    
+                    <div class="row"> 
+                      <div class="col-3">
+                        <div class="form-check">
+                          <input class="form-check-input" type="radio" name="radioInput" id="radioPdb" checked="checked">
+                          <label class="form-check-label" for="radioPdb">PDB ID</label>
+                        </div>
+                      </div>
+                      <div class="col-6">
+                        <div class="position-relative">
+                          <input class="w-big2" type="text" name="pdb" id="pdb" pattern="[0-9][A-Za-z0-9][A-Za-z0-9][A-Za-z0-9]" minlength="4" maxlength="4">
+                          <br><small class="text-secondary">e.g. 1flv <span id="check-pdb" class="d-none iconCheckPdb ms-2 bi bi-exclamation-circle-fill text-warning ms-2"> Introduce a valid PDB</span></small>
+                        </div>                                                                                     
+                      </div>
+                      <div class="col-2">
+                        <input class="w-small text-center" type="text" name="commonChain1" id="commonChain1" pattern="[A-Za-z]" maxlength="1" required="">
+                      </div>        
+                    </div> 
+                    
+                    <div class="row mt-4"> 
+                      <div class="col-3">
+                        <div class="form-check">
+                          <input class="form-check-input" type="radio" name="radioInput" id="radioAF">
+                          <label class="form-check-label" for="radioAF">AlphaFold</label>
+                        </div>
+                      </div>
+                      <div class="col-6">
+                        <div class="position-relative">
+                          <input class="w-big2" type="text" name="alphafold" id="alphafold" disabled="disabled">
+                          <br><small class="text-secondary">e.g. AF-P0A3E0-F1 <span id="check-af" class="d-none iconCheckPdb ms-2 bi bi-exclamation-circle-fill text-warning ms-2"> Introduce a valid AF</span></small>
+                        </div>                                                                                     
+                      </div>
+                      <div class="col-2">
+                        <input class="w-small text-center" type="text" name="commonChain2" id="commonChain2" pattern="[A-Za-z]" maxlength="1" disabled="disabled" required="">
+                      </div>                                                
+                    </div>
+                    
+                    <div class="row mt-4">                                            
+                      <div class="col-3">
+                        <div class="form-check">
+                          <input class="form-check-input" type="radio" name="radioInput" id="radioFile">
+                          <label class="form-check-label" for="radioFile">Send file</label>
+                        </div>                        
+                      </div>
+                      <div class="col-6">
+                        <div class="position-relative">
+                          <input class="w-big2" type="file" name="fileToUpload" id="fileToUpload" accept=".pdb" disabled="disabled">
+                          <br><small class="text-secondary">e.g. mystructure.pdb</small>
+                        </div>
+                      </div>
+                      <div class="col-2">
+                        <input class="w-small text-center" type="text" name="commonChain3" id="commonChain3" pattern="[A-Za-z]" maxlength="1" disabled="disabled" required="">
+                      </div>                                                                      
+                    </div>                                   
+                  </div>
+
+                  <input type="hidden" id="dev" name="dev" value="no">
+                  <input type="hidden" name="chain" id="chain" value="" pattern="[A-Za-z]" maxlength="1">
+
+                  <div class="mb-2 mt-4">
+                    <h6 class="card-subtitle text-brand mt-2 mb-2">Email address to return results</h6>
+                    <div class="position-relative">
+                      <input class="w-big" type="email" name="email" id="email" required="">
+                    </div>                          
+                    
+                    <h6 class="card-subtitle text-brand mt-4 mb-2">License</h6>
+                    <div class="position-relative">
+                      <input class="w-big" type="password" name="license" id="license" required="">
+                    </div>                              
+                    
+                    <div id="check-warning" class="d-none"><span class="iconCheckPdb mt-2 bi bi-exclamation-circle-fill text-warning"><small class="ms-2">Please check your email and password combination</small></span></div>                   
+                  </div>                  
+
+                  <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                    <button id="btn-fetch" class="btn btn-success btn-main ms-2" disabled="disabled" type="submit">Fetch</button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="launchPdb" class="card d-none">
+                <div class="card-header">Request queued for service</div>
+                <div class="card-body">
+                  <ul class="list-group list-group-flush mb-4">
+                    <li class="list-group-item">Job id: <span></span></li>
+                    <li class="list-group-item">Job title: <span></span></li>
+                    <li class="list-group-item">PDB: <span></span></li>
+                    <li class="list-group-item">Chain: <span></span></li>
+                    <li class="list-group-item">Email: <span></span></li>
+                  </ul>
+                  <p>Your request will be serviced as soon as possible. Calculations for a typical protein folding domain may take from a few minutes to hours, or even as much as one day depending on the number of queued requests on the server and the size of the protein submitted.</p>
+                  <p>Once your request has been completely serviced, or if there is any problem that does not allow your request to be serviced, you will receive an email with either the results attached or information about the error.</p>                 
+                  <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                    <button id="btn-newjob" class="btn btn-dark" type="button" onclick="resetForm('proteins')">New Job</button>
+                  </div>                
+                </div>
+              </div> 
+
+              <div id="launchFail" class="card d-none">
+                <div class="card-header">Request service notice</div>
+                <div class="card-body">
+                  <h6 class="card-subtitle mb-2 text-warning mb-4">Your request has failed</h6>                         
+                  <p>Server issues, contact admin</p> 
+                  <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                    <button id="btn-newtry" class="btn btn-dark" type="button" onclick="resetForm('proteins')">New Job</button>
+                  </div>                                                                           
+                </div>
+              </div>
+            </form>                        
+          </div>                
+        </div> 
+        <p class="fw-light mt-4"><small>PDC2021-121341-I00 financiado por MCIN/AEI/10.13039/501100011033 y por la Unión Europea "NextGenerationEU"/PRTR.</small></p>
+      </div>
+    </div> <!-- Fin #main-page-content -->
+
+  </div> <!-- Fin .container -->
+
+
+  <!-- Modal Register-->
+  <div class="modal fade" id="modal-register" tabindex="-1" aria-labelledby="getLicense" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <form id="register" class="modal-content" method="post">
+        <div class="modal-header">
+          <h5 class="modal-title" id="getLicense">Contact us to get your free non-profit academic license</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <h6>Obtain your Protposer license for academic use</h6>
+          <p class="subtitle mt-4 mb-2">The use of Protposer can be licensed to your research group for free following these conditions:</p>
+          <ul class="text-brand">
+            <li>Free for a limited amount of time.</li>
+            <li>Cannot be used for profit or for any other commercial purposes.</li>
+            <li>The results cannot be transferred to a company without consent from BioPredX.</li>
+          </ul>
+          <p>Please contact us for activating your license: <a href="mailto:info@biopredx.com">info@biopredx.com</a></p>
+          
+          <div id="infoRegister" class="d-none">
+            <h6>Request for license</h6>
+            <p></p>                   
+          </div>              
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Commercial-->
+  <div class="modal fade" id="modal-contact" tabindex="-1" aria-labelledby="getContact" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="getContact">Register to get your academic license</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">                
+          <h6>Purchase your Protposer license for commercial use</h6>                        
+          <p class="subtitle mt-4 mb-2">The use of Protposer can be licensed to your company on a flexible scheme:</p>
+          <ul class="text-brand">
+            <li>A one-week license for the analysis of up to 5 proteins.</li>
+            <li>An annual renewable license for unlimited use within your company, prized depending on company size.</li>
+          </ul>
+          <p>Please contact us for details: <a href="mailto:info@biopredx.com">info@biopredx.com</a></p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>    
+
+  <script src="Protposer1.2_files/bootstrap.bundle.min_-mPN.js"></script> 
+  <script src="Protposer1.2_files/functions-form_-mPN.js"></script>  
+
+
+
+  <script>
+    // Definición de los pasos interactivos
+    const pasosDemo = [
+      { 
+        elementId: 'inputStructure', 
+        title: 'Interactive Demo',
+        desc: 'Welcome to the Protposer demo! Click Start to begin the guided interactive demo.', 
+        textValue: null, 
+        position: 'above', 
+        buttonText: 'Start' 
+      },
+      { 
+        elementId: 'jobname', 
+        title: 'Step 1: Title for this job', 
+        desc: 'Give a unique title or identification name to your project.', 
+        textValue: 'protposer demo', 
+        position: 'left' 
+      },
+      { 
+        elementId: 'inputTypeSection', 
+        title: 'Step 2: Choose Input Format', 
+        desc: 'Select one of three ways to provide your 3D structure:<ul><li><b>PDB ID:</b> Fetch directly from the Protein Data Bank.</li><li><b>AlphaFold:</b> Use an AlphaFold DB identifier.</li><li><b>Send file:</b> Upload your own custom .pdb file.</li></ul>For this demo, we will select <b>PDB ID</b>.', 
+        textValue: null, 
+        selectRadioId: 'radioPdb', // Custom action triggered when clicking Next
+        position: 'left' 
+      },
+      { 
+        elementId: 'pdb', 
+        title: 'Step 3: Input PDB ID', 
+        desc: 'Enter a Protein Data Bank code (e.g. 1FLV) to fetch the 3D structure.', 
+        textValue: '1flv', 
+        position: 'left' 
+      },
+      { 
+        elementId: 'commonChain1', 
+        title: 'Step 4: Select Chain', 
+        desc: 'Specify which protein chain (e.g. A) within the structure should be analyzed.', 
+        textValue: 'A', 
+        position: 'right' 
+      },
+      { 
+        elementId: 'email', 
+        title: 'Step 5: Email Address', 
+        desc: 'Provide an email address where job status updates and notifications are sent.', 
+        textValue: 'user@example.com', 
+        position: 'left' 
+      },
+      { 
+        elementId: 'license', 
+        title: 'Step 6: Academic / Commercial License', 
+        desc: 'Enter your valid license required to perform calculations on the server.', 
+        textValue: '12345678', 
+        position: 'left' 
+      },
+      { 
+        elementId: 'btn-fetch', 
+        title: 'Step 7: Submit Job', 
+        desc: 'Click "Fetch" to submit your structure to the Protposer server.', 
+        textValue: null, 
+        position: 'left' 
+      }
+    ];
+
+    let pasoActual = 0;
+
+    document.addEventListener("DOMContentLoaded", function() {
+      document.querySelectorAll('form').forEach(form => form.reset());
+      reiniciarDemo();
+
+      document.addEventListener("keydown", function(event) {
+        if (event.target && event.target.closest && event.target.closest('#emailCaptureForm')) return; 
+        if (event.key === "Enter") {
+          event.preventDefault();
+          const btn = document.getElementById(pasoActual === 0 ? 'start-btn' : 'tooltip-btn');
+          if (btn && !btn.disabled) avanzarDemo();
+        }
+      });
+    });
+
+    window.addEventListener('pageshow', function(event) {
+      reiniciarDemo();
+    });
+
+    function bloquearFormulario() {
+      document.querySelectorAll('input[name="radioInput"]').forEach(radio => {
+        radio.checked = false;
+        radio.disabled = true;
+      });
+
+      ['pdb', 'commonChain1', 'alphafold', 'commonChain2', 'fileToUpload', 'commonChain3'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = true;
+      });
+
+      ['jobname', 'pdb', 'commonChain1', 'email', 'license'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.readOnly = true;
+      });
+
+      const btnFetch = document.getElementById('btn-fetch');
+      if (btnFetch) btnFetch.disabled = true;
+
+      const formProteins = document.getElementById('proteins');
+      if (formProteins) formProteins.style.pointerEvents = 'none';
+    }
+
+    function posicionarTooltip(elementId, preferredPos) {
+      const startPop = document.getElementById('demo-start');
+      const normalPop = document.getElementById('demo-tooltip');
+      const tooltip = (pasoActual === 0) ? startPop : normalPop;
+      const other = (tooltip === startPop) ? normalPop : startPop;
+      other.style.display = 'none';
+
+      const target = document.getElementById(elementId);
+      if (!target) return;
+
+      // Clear previous highlights
+      document.querySelectorAll('.demo-active-field').forEach(el => el.classList.remove('demo-active-field'));
+      const radioHighlight = document.getElementById('demo-radio-highlight');
+      if (radioHighlight) radioHighlight.style.display = 'none';
+
+      const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+      const scrollLeft = window.pageXOffset || document.documentElement.scrollLeft;
+
+      let rect = target.getBoundingClientRect();
+
+      // For Step 2, outline ONLY the column containing the 3 radio options
+      if (elementId === 'inputTypeSection' && radioHighlight) {
+        const firstCheck = document.getElementById('radioPdb')?.closest('.form-check');
+        const lastCheck = document.getElementById('radioFile')?.closest('.form-check');
+
+        if (firstCheck && lastCheck) {
+          const r1 = firstCheck.getBoundingClientRect();
+          const r2 = lastCheck.getBoundingClientRect();
+          const padX = 8;
+          const padY = 6;
+
+          radioHighlight.style.top = (r1.top + scrollTop - padY) + 'px';
+          radioHighlight.style.left = (r1.left + scrollLeft - padX) + 'px';
+          radioHighlight.style.width = (Math.max(r1.width, r2.width) + padX * 2) + 'px';
+          radioHighlight.style.height = (r2.bottom - r1.top + padY * 2) + 'px';
+          radioHighlight.style.display = 'block';
+
+          // Align the tooltip arrow with this tight radio box
+          rect = radioHighlight.getBoundingClientRect();
+        }
+      } else {
+        target.classList.add('demo-active-field');
+      }
+
+      tooltip.style.display = 'block';
+      tooltip.className = 'demo-pop';
+
+      const tooltipHeight = tooltip.offsetHeight || 120;
+      const tooltipWidth = tooltip.offsetWidth || 320;
+
+      let top = 0;
+      let left = 0;
+
+      if (preferredPos === 'above') {
+        top = rect.top + scrollTop - tooltipHeight - 16;
+        left = rect.left + scrollLeft + (rect.width / 2) - (tooltipWidth / 2);
+        tooltip.classList.add('arrow-bottom');
+      } else if (preferredPos === 'left') {
+        top = rect.top + scrollTop + (rect.height / 2) - (tooltipHeight / 2);
+        left = rect.left + scrollLeft - (tooltipWidth + 16);
+        tooltip.classList.add('arrow-right');
+      } else {
+        top = rect.top + scrollTop + (rect.height / 2) - (tooltipHeight / 2);
+        left = rect.right + scrollLeft + 16;
+        tooltip.classList.add('arrow-left');
+      }
+
+      if (left < 10) {
+        left = rect.right + scrollLeft + 16;
+        tooltip.classList.remove('arrow-right');
+        tooltip.classList.add('arrow-left');
+      }
+
+      tooltip.style.top = top + 'px';
+      tooltip.style.left = left + 'px';
+    }
+
+
+    function mostrarTooltipPaso(indice) {
+      if (indice >= pasosDemo.length) return;
+      const paso = pasosDemo[indice];
+
+      if (indice === 0) {
+        document.getElementById('start-btn').disabled = false;
+      } else {
+        const titleSpan = document.getElementById('tooltip-title-text');
+        if (titleSpan) titleSpan.innerText = paso.title;
+
+        document.getElementById('tooltip-desc').innerHTML = paso.desc;
+
+        // Light up the Fetch button green only on the final submit step
+        const btnFetch = document.getElementById('btn-fetch');
+        if (btnFetch) btnFetch.disabled = (indice !== pasosDemo.length - 1);
+
+        const btn = document.getElementById('tooltip-btn');
+        btn.innerText = (indice === pasosDemo.length - 1) ? "Submit Job ▶" : "Next ▶";
+        btn.disabled = false;
+
+        const prevBtn = document.getElementById('prev-btn');
+        if (prevBtn) {
+          prevBtn.style.display = (indice === 0) ? 'none' : 'block';
+          prevBtn.disabled = false;
+        }
+      }
+      posicionarTooltip(paso.elementId, paso.position);
+    }
+
+    let timerEscritura = null;
+
+    function animarEscritura(elemento, texto, callback) {
+      if (!elemento || !texto) { if (callback) callback(); return; }
+      if (timerEscritura) clearInterval(timerEscritura);
+
+      elemento.value = "";
+      elemento.focus();
+      let i = 0;
+
+      timerEscritura = setInterval(() => {
+        elemento.value += texto[i];
+        i++;
+        if (i >= texto.length) {
+          clearInterval(timerEscritura);
+          timerEscritura = null;
+          setTimeout(callback, 200);
+        }
+      }, 60);
+    }
+
+    function avanzarDemo() {
+      const tooltipBtn = document.getElementById('tooltip-btn');
+      const prevBtn = document.getElementById('prev-btn');
+
+      if (pasoActual >= pasosDemo.length) {
+        verResultadosDirectos();
+        return;
+      }
+
+      const paso = pasosDemo[pasoActual];
+
+      if (paso.selectRadioId) {
+        // Auto-check the PDB radio option and enable its corresponding inputs
+        const radio = document.getElementById(paso.selectRadioId);
+        if (radio) radio.checked = true;
+
+        const pdbInput = document.getElementById('pdb');
+        const chainInput = document.getElementById('commonChain1');
+        if (pdbInput) pdbInput.disabled = false;
+        if (chainInput) chainInput.disabled = false;
+
+        pasoActual++;
+        if (pasoActual < pasosDemo.length) mostrarTooltipPaso(pasoActual);
+      } else if (paso.textValue) {
+        const el = document.getElementById(paso.elementId);
+        tooltipBtn.disabled = true;
+        if (prevBtn) prevBtn.disabled = true;
+        tooltipBtn.innerText = "Writing...";
+
+        animarEscritura(el, paso.textValue, () => {
+          pasoActual++;
+          if (pasoActual < pasosDemo.length) mostrarTooltipPaso(pasoActual);
+        });
+      } else if (pasoActual === pasosDemo.length - 1) {
+        pasoActual++;
+        tooltipBtn.disabled = true;
+        tooltipBtn.innerText = "Processing...";
+
+        const elJobname = document.getElementById('jobname');
+        const elPdb = document.getElementById('pdb');
+        const elChain = document.getElementById('commonChain1');
+        const elEmail = document.getElementById('email');
+
+        setTimeout(() => {
+          const cardForm = document.getElementById('inputStructure');
+          if (cardForm) cardForm.classList.add('d-none');
+
+          const spans = document.querySelectorAll('#launchPdb .list-group-item span');
+          if (spans.length >= 5) {
+            spans[0].innerText = "906";
+            spans[1].innerText = elJobname ? elJobname.value : 'protposer demo';
+            spans[2].innerText = elPdb ? elPdb.value : '1flv';
+            spans[3].innerText = elChain ? elChain.value : 'A';
+            spans[4].innerText = elEmail ? elEmail.value : 'user@example.com';
+          }
+
+          const cardSuccess = document.getElementById('launchPdb');
+          if (cardSuccess) cardSuccess.classList.remove('d-none');
+
+          // document.getElementById('tooltip-title').innerHTML = '<img class="demo-icon" src="Protposer1.2_files/flavodoxina_opaca_2.png" alt=""> Job Submitted!';
+          const titleSpan = document.getElementById('tooltip-title-text');
+          if (titleSpan) titleSpan.innerText = "Job Submitted!";
+          document.getElementById('tooltip-desc').innerText = "The job has been queued. Click below to view the results.";
+          
+          tooltipBtn.innerText = "See Results ▶";
+          tooltipBtn.disabled = false;
+
+          posicionarTooltip('launchPdb', 'left');
+        }, 600);
+      } else {
+        pasoActual++;
+        if (pasoActual < pasosDemo.length) mostrarTooltipPaso(pasoActual);
+      }
+    }
+
+    function retrocederDemo() {
+      // Stop any active typing animation
+      if (timerEscritura) {
+        clearInterval(timerEscritura);
+        timerEscritura = null;
+      }
+
+      if (pasoActual <= 0) return;
+
+      // Case 1: Coming back from the "Job Submitted!" screen (pasoActual === pasosDemo.length)
+      if (pasoActual >= pasosDemo.length) {
+        const cardSuccess = document.getElementById('launchPdb');
+        if (cardSuccess) cardSuccess.classList.add('d-none');
+
+        const cardForm = document.getElementById('inputStructure');
+        if (cardForm) cardForm.classList.remove('d-none');
+
+        pasoActual = pasosDemo.length - 1;
+        mostrarTooltipPaso(pasoActual);
+        return;
+      }
+
+      // Undo any action performed on the step we are leaving
+      const pasoSaliente = pasosDemo[pasoActual];
+      if (pasoSaliente.textValue) {
+        const el = document.getElementById(pasoSaliente.elementId);
+        if (el) el.value = '';
+      }
+
+      pasoActual--;
+
+      // Undo any action performed on the step we are returning to (so Next ▶ can replay it)
+      const pasoDestino = pasosDemo[pasoActual];
+      if (pasoDestino.selectRadioId) {
+        const radio = document.getElementById(pasoDestino.selectRadioId);
+        if (radio) radio.checked = false;
+        const pdbInput = document.getElementById('pdb');
+        const chainInput = document.getElementById('commonChain1');
+        if (pdbInput) { pdbInput.value = ''; pdbInput.disabled = true; }
+        if (chainInput) { chainInput.value = ''; chainInput.disabled = true; }
+      } else if (pasoDestino.textValue) {
+        const el = document.getElementById(pasoDestino.elementId);
+        if (el) el.value = '';
+      }
+
+      mostrarTooltipPaso(pasoActual);
+    }
+
+
+    function verResultadosDirectos() {
+      document.getElementById('demo-tooltip').style.display = 'none';
+      document.getElementById('demo-start').style.display = 'none';
+      // document.querySelectorAll('.demo-active-field').forEach(el => el.classList.remove('demo-active-field'));
+      const radioHighlight = document.getElementById('demo-radio-highlight');
+      if (radioHighlight) radioHighlight.style.display = 'none';
+      
+      const mainContent = document.getElementById('main-page-content');
+      if (mainContent) mainContent.classList.add('d-none');
+
+      const iframe = document.getElementById('results-iframe');
+      iframe.src = "results.html";
+
+      const resContainer = document.getElementById('results-container');
+      if (resContainer) resContainer.classList.remove('d-none');
+
+      const emailForm = document.getElementById('emailCaptureForm');
+      if (emailForm) {
+        emailForm.reset();
+        emailForm.classList.remove('d-none');
+      }
+      const emailSuccess = document.getElementById('emailSuccessMessage');
+      if (emailSuccess) emailSuccess.classList.add('d-none');
+
+      const btnSubmit = document.getElementById('btnSubmitEmail');
+      if (btnSubmit) {
+        btnSubmit.disabled = false;
+        btnSubmit.innerHTML = '<b>Send</b>';
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function enviarEmailResultados(event) {
+      event.preventDefault();
+
+      const firstNameInput = document.getElementById('userFirstName');
+      const lastNameInput = document.getElementById('userLastName');
+      const institutionInput = document.getElementById('userInstitution');
+      const emailInput = document.getElementById('userResultEmail');
+      const hpInput = document.getElementById('hp_website');
+      
+      const emailForm = document.getElementById('emailCaptureForm');
+      const emailSuccess = document.getElementById('emailSuccessMessage');
+      const btnSubmit = document.getElementById('btnSubmitEmail');
+
+      if (!emailInput || !emailInput.value) return;
+
+      if (hpInput && hpInput.value !== '') {
+        emailForm.classList.add('d-none');
+        emailSuccess.classList.remove('d-none');
+        return;
+      }
+
+      btnSubmit.disabled = true;
+      btnSubmit.innerHTML = '<b>Sending...</b>';
+
+      const formData = new FormData();
+      formData.append('first_name', firstNameInput ? firstNameInput.value.trim() : '');
+      formData.append('last_name', lastNameInput ? lastNameInput.value.trim() : '');
+      formData.append('institution', institutionInput ? institutionInput.value.trim() : '');
+      formData.append('email', emailInput.value.trim());
+      formData.append('website_url_check', hpInput ? hpInput.value : '');
+      formData.append('jobname', 'protposer demo');
+      formData.append('pdb', '1flv');
+      formData.append('chain', 'A');
+      formData.append('job_id', '001');
+
+      try {
+        const response = await fetch('send_demo_mail.php', { method: 'POST', body: formData });
+        const data = await response.json();
+
+        if (data.status === 'success') {
+          emailForm.classList.add('d-none');
+          emailSuccess.classList.remove('d-none');
+        } else {
+          alert(data.message || 'There was an issue sending the email. Please try again.');
+          btnSubmit.disabled = false;
+          btnSubmit.innerHTML = '<b>Send</b>';
+        }
+      } catch (error) {
+        alert('Connection error with the server.');
+        btnSubmit.disabled = false;
+        btnSubmit.innerHTML = '<b>Send</b>';
+      }
+    }
+
+    function reiniciarDemo() {
+      if (timerEscritura) {
+        clearInterval(timerEscritura);
+        timerEscritura = null;
+      }
+
+      const mainContent = document.getElementById('main-page-content');
+      if (mainContent) mainContent.classList.remove('d-none');
+
+      const resContainer = document.getElementById('results-container');
+      if (resContainer) resContainer.classList.add('d-none');
+
+      const cardSuccess = document.getElementById('launchPdb');
+      if (cardSuccess) cardSuccess.classList.add('d-none');
+
+      const cardForm = document.getElementById('inputStructure');
+      if (cardForm) cardForm.classList.remove('d-none');
+
+      const formProteins = document.getElementById('proteins');
+      if (formProteins) formProteins.reset();
+
+      ['jobname', 'pdb', 'commonChain1', 'email', 'license'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) { el.value = ''; el.removeAttribute('value'); }
+      });
+
+      const emailForm = document.getElementById('emailCaptureForm');
+      if (emailForm) {
+        emailForm.reset();
+        emailForm.classList.remove('d-none');
+      }
+      
+      const emailSuccess = document.getElementById('emailSuccessMessage');
+      if (emailSuccess) emailSuccess.classList.add('d-none');
+
+      const btnSubmit = document.getElementById('btnSubmitEmail');
+      if (btnSubmit) {
+        btnSubmit.disabled = false;
+        btnSubmit.innerHTML = '<b>Send</b>';
+      }
+
+      bloquearFormulario();
+      pasoActual = 0;
+      mostrarTooltipPaso(0);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+
+
+</body>
+</html>
