@@ -153,7 +153,7 @@ h1.navbar-brand:focus {
   z-index: 100005 !important;
 }
 
-/* Results View */
+/* Results View & Email Capture */
 .citation-banner {
   background-color: rgba(25, 135, 84, 0.04);
   z-index: 1;
@@ -179,6 +179,19 @@ h1.navbar-brand:focus {
   .results-iframe {
     height: 600px;
   }
+}
+
+.email-capture-body {
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.email-capture-title {
+  color: rgb(40, 193, 75);
+}
+
+.honeypot-field {
+  display: none !important;
 }
 
 /* ==================== GUIDED DEMO WIDGET ==================== */

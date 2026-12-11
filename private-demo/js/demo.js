@@ -285,6 +285,21 @@
     const resContainer = document.getElementById('results-container');
     if (resContainer) resContainer.classList.remove('d-none');
 
+    const emailForm = document.getElementById('emailCaptureForm');
+    if (emailForm) {
+      emailForm.reset();
+      emailForm.classList.remove('d-none');
+    }
+
+    const emailSuccess = document.getElementById('emailSuccessMessage');
+    if (emailSuccess) emailSuccess.classList.add('d-none');
+
+    const btnSubmit = document.getElementById('btnSubmitEmail');
+    if (btnSubmit) {
+      btnSubmit.disabled = false;
+      btnSubmit.innerHTML = '<b>Send</b>';
+    }
+
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -422,6 +437,66 @@
     showStepTooltip(currentStep);
   }
 
+  async function submitResultsEmail(event) {
+    event.preventDefault();
+
+    const firstNameInput = document.getElementById('userFirstName');
+    const lastNameInput = document.getElementById('userLastName');
+    const institutionInput = document.getElementById('userInstitution');
+    const emailInput = document.getElementById('userResultEmail');
+    const hpInput = document.getElementById('hp_website');
+
+    const emailForm = document.getElementById('emailCaptureForm');
+    const emailSuccess = document.getElementById('emailSuccessMessage');
+    const btnSubmit = document.getElementById('btnSubmitEmail');
+
+    if (!emailInput || !emailInput.value) return;
+
+    if (hpInput && hpInput.value !== '') {
+      if (emailForm) emailForm.classList.add('d-none');
+      if (emailSuccess) emailSuccess.classList.remove('d-none');
+      return;
+    }
+
+    if (btnSubmit) {
+      btnSubmit.disabled = true;
+      btnSubmit.innerHTML = '<b>Sending...</b>';
+    }
+
+    const formData = new FormData();
+    formData.append('first_name', firstNameInput ? firstNameInput.value.trim() : '');
+    formData.append('last_name', lastNameInput ? lastNameInput.value.trim() : '');
+    formData.append('institution', institutionInput ? institutionInput.value.trim() : '');
+    formData.append('email', emailInput.value.trim());
+    formData.append('website_url_check', hpInput ? hpInput.value : '');
+    formData.append('jobname', 'protposer demo');
+    formData.append('pdb', '1flv');
+    formData.append('chain', 'A');
+    formData.append('job_id', '001');
+
+    try {
+      const response = await fetch('send_demo_mail.php', { method: 'POST', body: formData });
+      const data = await response.json();
+
+      if (data.status === 'success') {
+        if (emailForm) emailForm.classList.add('d-none');
+        if (emailSuccess) emailSuccess.classList.remove('d-none');
+      } else {
+        alert(data.message || 'There was an issue sending the email. Please try again.');
+        if (btnSubmit) {
+          btnSubmit.disabled = false;
+          btnSubmit.innerHTML = '<b>Send</b>';
+        }
+      }
+    } catch (error) {
+      alert('Connection error with the server.');
+      if (btnSubmit) {
+        btnSubmit.disabled = false;
+        btnSubmit.innerHTML = '<b>Send</b>';
+      }
+    }
+  }
+
   function resetDemo() {
     if (typingTimer) {
       clearInterval(typingTimer);
@@ -451,6 +526,21 @@
       }
     });
 
+    const emailForm = document.getElementById('emailCaptureForm');
+    if (emailForm) {
+      emailForm.reset();
+      emailForm.classList.remove('d-none');
+    }
+
+    const emailSuccess = document.getElementById('emailSuccessMessage');
+    if (emailSuccess) emailSuccess.classList.add('d-none');
+
+    const btnSubmit = document.getElementById('btnSubmitEmail');
+    if (btnSubmit) {
+      btnSubmit.disabled = false;
+      btnSubmit.innerHTML = '<b>Send</b>';
+    }
+
     lockDemoForm();
     currentStep = 0;
     showStepTooltip(0);
@@ -479,8 +569,10 @@
     document.getElementById('btn-restart-demo')?.addEventListener('click', resetDemo);
     document.getElementById('btn-newjob')?.addEventListener('click', resetDemo);
     document.getElementById('btn-newtry')?.addEventListener('click', resetDemo);
+    document.getElementById('emailCaptureForm')?.addEventListener('submit', submitResultsEmail);
 
     document.addEventListener('keydown', (event) => {
+      if (event.target?.closest('#emailCaptureForm')) return;
       if (document.querySelector('.modal.show')) return;
       if (event.key === 'Enter') {
         event.preventDefault();

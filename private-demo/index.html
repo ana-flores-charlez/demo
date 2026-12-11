@@ -78,6 +78,55 @@
           <iframe id="results-iframe" class="results-iframe" src="about:blank" title="Protposer results for apoflavodoxin 1FLV"></iframe>
         </div>
       </div>
+
+      <!-- Email Capture Form -->
+      <div class="card my-4 p-4 shadow-sm border bg-light" id="email-capture-card">
+        <div class="card-body text-center email-capture-body">
+          <h4 class="fw-bold mb-3 email-capture-title">Do you want to receive the results?</h4>
+          <p class="text-muted mb-4">Enter your contact details below to get a copy of your analysis results sent directly to your inbox.</p>
+
+          <form id="emailCaptureForm" autocomplete="off">
+            <!-- Honeypot field (hidden from users, traps automated bots) -->
+            <div class="honeypot-field" aria-hidden="true">
+              <input type="text" name="website_url_check" id="hp_website" tabindex="-1" autocomplete="off">
+            </div>
+
+            <div class="row mb-3 text-start">
+              <div class="col-md-6 mb-2 mb-md-0">
+                <label for="userFirstName" class="form-label fw-semibold">First Name</label>
+                <input type="text" class="form-control" id="userFirstName" placeholder="John" required>
+              </div>
+              <div class="col-md-6">
+                <label for="userLastName" class="form-label fw-semibold">Last Name</label>
+                <input type="text" class="form-control" id="userLastName" placeholder="Doe" required>
+              </div>
+            </div>
+
+            <div class="mb-3 text-start">
+              <label for="userInstitution" class="form-label fw-semibold">Institution / Company</label>
+              <input type="text" class="form-control" id="userInstitution" placeholder="University or Company name" required>
+            </div>
+
+            <div class="mb-3 text-start">
+              <label for="userResultEmail" class="form-label fw-semibold">Email address</label>
+              <input type="email" class="form-control" id="userResultEmail" placeholder="name@example.com" required>
+            </div>
+
+            <div class="form-check mb-4 text-start">
+              <input class="form-check-input" type="checkbox" id="acceptCommercial" required>
+              <label class="form-check-label text-secondary small" for="acceptCommercial">
+                I agree to receive commercial communications, product updates, and news from Protposer.
+              </label>
+            </div>
+
+            <button type="submit" id="btnSubmitEmail" class="btn btn-outline-primary btn-sm"><b>Send</b></button>
+          </form>
+
+          <div id="emailSuccessMessage" class="alert alert-success d-none mt-3 mb-0" role="alert">
+            Thank you!<br>We have registered your request and sent the results to your email.
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- Main Interactive Demo Page -->
