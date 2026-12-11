@@ -349,6 +349,11 @@ h1.navbar-brand:focus {
 .demo-active-field {
   outline: 3px solid #28a745 !important;
   box-shadow: 0 0 12px rgba(40, 167, 69, 0.6) !important;
+  border-radius: 6px !important;
+}
+
+.demo-active-field.demo-active-square {
+  border-radius: 0 !important;
 }
 
 .demo-icon {
@@ -370,8 +375,8 @@ h1.navbar-brand:focus {
   margin-bottom: 4px;
 }
 
-/* Tight outline overlay for Step 2 radio options */
-#demo-radio-highlight {
+/* Tight rounded green highlight overlay for Step 2 radio options */
+#demo-highlight {
   position: absolute;
   pointer-events: none;
   z-index: 99999;

@@ -101,18 +101,18 @@
     if (!target) return;
 
     document.querySelectorAll('.demo-active-field').forEach((el) => {
-      el.classList.remove('demo-active-field');
+      el.classList.remove('demo-active-field', 'demo-active-square');
     });
 
-    const radioHighlight = document.getElementById('demo-radio-highlight');
-    if (radioHighlight) radioHighlight.style.display = 'none';
+    const highlightBox = document.getElementById('demo-highlight');
+    if (highlightBox) highlightBox.style.display = 'none';
 
     const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
     const scrollLeft = window.pageXOffset || document.documentElement.scrollLeft;
 
     let rect = target.getBoundingClientRect();
 
-    if (elementId === 'inputTypeSection' && radioHighlight) {
+    if (elementId === 'inputTypeSection' && highlightBox) {
       const firstCheck = document.getElementById('radioPdb')?.closest('.form-check');
       const lastCheck = document.getElementById('radioFile')?.closest('.form-check');
 
@@ -122,16 +122,19 @@
         const padX = 8;
         const padY = 6;
 
-        radioHighlight.style.top = `${r1.top + scrollTop - padY}px`;
-        radioHighlight.style.left = `${r1.left + scrollLeft - padX}px`;
-        radioHighlight.style.width = `${Math.max(r1.width, r2.width) + padX * 2}px`;
-        radioHighlight.style.height = `${r2.bottom - r1.top + padY * 2}px`;
-        radioHighlight.style.display = 'block';
+        highlightBox.style.top = `${r1.top + scrollTop - padY}px`;
+        highlightBox.style.left = `${r1.left + scrollLeft - padX}px`;
+        highlightBox.style.width = `${Math.max(r1.width, r2.width) + padX * 2}px`;
+        highlightBox.style.height = `${r2.bottom - r1.top + padY * 2}px`;
+        highlightBox.style.display = 'block';
 
-        rect = radioHighlight.getBoundingClientRect();
+        rect = highlightBox.getBoundingClientRect();
       }
     } else {
       target.classList.add('demo-active-field');
+      if (elementId === 'inputStructure' || elementId === 'launchPdb') {
+        target.classList.add('demo-active-square');
+      }
     }
 
     tooltip.style.display = 'block';
@@ -270,8 +273,8 @@
     if (tooltip) tooltip.style.display = 'none';
     if (startPop) startPop.style.display = 'none';
 
-    const radioHighlight = document.getElementById('demo-radio-highlight');
-    if (radioHighlight) radioHighlight.style.display = 'none';
+    const highlightBox = document.getElementById('demo-highlight');
+    if (highlightBox) highlightBox.style.display = 'none';
 
     const mainContent = document.getElementById('main-page-content');
     if (mainContent) mainContent.classList.add('d-none');
