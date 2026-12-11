@@ -153,7 +153,7 @@ h1.navbar-brand:focus {
   z-index: 100005 !important;
 }
 
-/* Results View & Email Capture */
+/* Results View */
 .citation-banner {
   background-color: rgba(25, 135, 84, 0.04);
   z-index: 1;
@@ -179,15 +179,6 @@ h1.navbar-brand:focus {
   .results-iframe {
     height: 600px;
   }
-}
-
-.email-capture-body {
-  max-width: 600px;
-  margin: 0 auto;
-}
-
-.email-capture-title {
-  color: rgb(40, 193, 75);
 }
 
 .honeypot-field {
@@ -293,6 +284,102 @@ h1.navbar-brand:focus {
   font-size: 15px;
 }
 
+/* Job Submitted Independent Centered Overlay Popup */
+body.demo-modal-open {
+  overflow: hidden;
+}
+
+.demo-submitted-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100004;
+  background: rgba(16, 67, 86, 0.55);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  overflow-y: auto;
+}
+
+.demo-submitted-dialog {
+  position: relative;
+  width: min(820px, 92vw);
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  background: #ffffff;
+  border: 2px solid #0056b3;
+  border-radius: 12px;
+  padding: 36px 44px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  font-family: 'Roboto', sans-serif;
+}
+
+.demo-submitted-dialog .submitted-header {
+  border-bottom: 1px solid #e9ecef;
+  padding-bottom: 18px;
+  margin-bottom: 24px;
+}
+
+.demo-submitted-dialog h3 {
+  margin: 0 0 8px 0;
+  color: #0056b3;
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+.demo-submitted-dialog .submitted-subtitle {
+  font-size: 1rem;
+  color: #555;
+  margin: 0 auto;
+  max-width: 600px;
+  line-height: 1.5;
+}
+
+.demo-submitted-dialog .form-label {
+  font-size: 0.95rem;
+  color: #104356;
+}
+
+.demo-submitted-dialog .form-control {
+  padding: 0.6rem 0.85rem;
+  font-size: 0.98rem;
+}
+
+.demo-submitted-dialog .form-control:focus {
+  border-color: rgb(40, 193, 75);
+  box-shadow: 0 0 0 0.25rem rgba(40, 193, 75, 0.2);
+}
+
+.demo-submitted-dialog .alert-success {
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+
+.demo-submitted-dialog .demo-btn-primary {
+  background: #28a745;
+  color: #ffffff;
+  border: none;
+  padding: 11px 36px;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+  min-width: 200px;
+  box-shadow: 0 6px 14px rgba(40, 167, 69, 0.28);
+  transition: background 0.2s, box-shadow 0.2s;
+}
+
+.demo-submitted-dialog .demo-btn-primary:hover {
+  background: #218838;
+  box-shadow: 0 4px 10px rgba(33, 136, 56, 0.32);
+}
+
+.demo-submitted-dialog .demo-btn-primary:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
 @media (max-width: 575.98px) {
   #demo-start {
     max-width: calc(100vw - 24px);
@@ -309,6 +396,25 @@ h1.navbar-brand:focus {
 
   #demo-tooltip {
     max-width: calc(100vw - 24px);
+  }
+
+  .demo-submitted-overlay {
+    padding: 14px;
+    align-items: flex-start;
+  }
+
+  .demo-submitted-dialog {
+    width: 100%;
+    max-height: none;
+    padding: 24px 20px;
+  }
+
+  .demo-submitted-dialog h3 {
+    font-size: 1.4rem;
+  }
+
+  .demo-submitted-dialog .demo-btn-primary {
+    width: 100%;
   }
 }
 

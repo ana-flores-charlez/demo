@@ -1,6 +1,9 @@
 (() => {
   'use strict';
 
+  // Set to false once send_demo_mail.php is deployed on the server
+  const DEMO_TRIAL_MODE = true;
+
   const DEMO_STEPS = [
     {
       elementId: 'inputStructure',
@@ -64,6 +67,7 @@
 
   let currentStep = 0;
   let typingTimer = null;
+  let resultsEmailSubmitted = false;
 
   function lockDemoForm() {
     document.querySelectorAll('input[name="radioInput"]').forEach((radio) => {
@@ -199,10 +203,11 @@
       }
     }
 
-    // Clamp horizontally within viewport bounds
+    // Clamp horizontally and vertically within viewport/document bounds
     const maxLeft = scrollLeft + viewportWidth - tooltipWidth - margin;
     if (left < scrollLeft + margin) left = scrollLeft + margin;
     if (left > maxLeft) left = Math.max(scrollLeft + margin, maxLeft);
+    if (top < margin) top = margin;
 
     tooltip.classList.add(arrowClass);
     tooltip.style.top = `${top}px`;
@@ -267,11 +272,76 @@
     }, 60);
   }
 
+  function resetPopupEmailForm() {
+    const popupForm = document.getElementById('popupEmailForm');
+    if (popupForm) {
+      popupForm.reset();
+      popupForm.classList.remove('d-none');
+    }
+
+    const popupDesc = document.getElementById('popupSubmittedDesc');
+    if (popupDesc) popupDesc.classList.remove('d-none');
+
+    const popupSuccess = document.getElementById('popupSuccessState');
+    if (popupSuccess) popupSuccess.classList.add('d-none');
+
+    const popupError = document.getElementById('popupEmailError');
+    if (popupError) {
+      popupError.textContent = '';
+      popupError.classList.add('d-none');
+    }
+
+    const popupSubmit = document.getElementById('popupSubmitBtn');
+    if (popupSubmit) {
+      popupSubmit.disabled = false;
+      popupSubmit.textContent = 'Send';
+    }
+  }
+
+  function showSubmittedPopup() {
+    const tooltip = document.getElementById('demo-tooltip');
+    const startPop = document.getElementById('demo-start');
+    if (tooltip) tooltip.style.display = 'none';
+    if (startPop) startPop.style.display = 'none';
+
+    document.querySelectorAll('.demo-active-field').forEach((el) => {
+      el.classList.remove('demo-active-field');
+    });
+
+    const radioHighlight = document.getElementById('demo-radio-highlight');
+    if (radioHighlight) radioHighlight.style.display = 'none';
+
+    const overlay = document.getElementById('demo-submitted-overlay');
+    if (overlay) overlay.classList.remove('d-none');
+    document.body.classList.add('demo-modal-open');
+  }
+
+  function hideSubmittedPopup() {
+    const overlay = document.getElementById('demo-submitted-overlay');
+    if (overlay) overlay.classList.add('d-none');
+    document.body.classList.remove('demo-modal-open');
+  }
+
+  function showPopupSuccessState() {
+    const popupForm = document.getElementById('popupEmailForm');
+    if (popupForm) popupForm.classList.add('d-none');
+
+    const popupDesc = document.getElementById('popupSubmittedDesc');
+    if (popupDesc) popupDesc.classList.add('d-none');
+
+    const popupError = document.getElementById('popupEmailError');
+    if (popupError) popupError.classList.add('d-none');
+
+    const popupSuccess = document.getElementById('popupSuccessState');
+    if (popupSuccess) popupSuccess.classList.remove('d-none');
+  }
+
   function showResultsView() {
     const tooltip = document.getElementById('demo-tooltip');
     const startPop = document.getElementById('demo-start');
     if (tooltip) tooltip.style.display = 'none';
     if (startPop) startPop.style.display = 'none';
+    hideSubmittedPopup();
 
     const radioHighlight = document.getElementById('demo-radio-highlight');
     if (radioHighlight) radioHighlight.style.display = 'none';
@@ -285,21 +355,6 @@
     const resContainer = document.getElementById('results-container');
     if (resContainer) resContainer.classList.remove('d-none');
 
-    const emailForm = document.getElementById('emailCaptureForm');
-    if (emailForm) {
-      emailForm.reset();
-      emailForm.classList.remove('d-none');
-    }
-
-    const emailSuccess = document.getElementById('emailSuccessMessage');
-    if (emailSuccess) emailSuccess.classList.add('d-none');
-
-    const btnSubmit = document.getElementById('btnSubmitEmail');
-    if (btnSubmit) {
-      btnSubmit.disabled = false;
-      btnSubmit.innerHTML = '<b>Send</b>';
-    }
-
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -308,7 +363,7 @@
     const prevBtn = document.getElementById('prev-btn');
 
     if (currentStep >= DEMO_STEPS.length) {
-      showResultsView();
+      if (resultsEmailSubmitted) showResultsView();
       return;
     }
 
@@ -365,20 +420,15 @@
         const cardSuccess = document.getElementById('launchPdb');
         if (cardSuccess) cardSuccess.classList.remove('d-none');
 
-        const titleSpan = document.getElementById('tooltip-title-text');
-        if (titleSpan) titleSpan.textContent = 'Job Submitted!';
-
-        const descEl = document.getElementById('tooltip-desc');
-        if (descEl) {
-          descEl.textContent = 'The job has been queued. Click below to view the results.';
+        if (resultsEmailSubmitted) {
+          showPopupSuccessState();
+          showSubmittedPopup();
+        } else {
+          resetPopupEmailForm();
+          showSubmittedPopup();
+          const firstNameInput = document.getElementById('popupFirstName');
+          if (firstNameInput) firstNameInput.focus({ preventScroll: true });
         }
-
-        if (tooltipBtn) {
-          tooltipBtn.textContent = 'See Results ▶';
-          tooltipBtn.disabled = false;
-        }
-
-        positionTooltip('launchPdb', 'left');
       }, 600);
     } else {
       currentStep += 1;
@@ -396,6 +446,8 @@
 
     // Returning from the "Job Submitted!" screen
     if (currentStep >= DEMO_STEPS.length) {
+      hideSubmittedPopup();
+
       const cardSuccess = document.getElementById('launchPdb');
       if (cardSuccess) cardSuccess.classList.add('d-none');
 
@@ -438,62 +490,86 @@
     showStepTooltip(currentStep);
   }
 
-  async function submitResultsEmail(event) {
-    event.preventDefault();
-
-    const firstNameInput = document.getElementById('userFirstName');
-    const lastNameInput = document.getElementById('userLastName');
-    const institutionInput = document.getElementById('userInstitution');
-    const emailInput = document.getElementById('userResultEmail');
-    const hpInput = document.getElementById('hp_website');
-
-    const emailForm = document.getElementById('emailCaptureForm');
-    const emailSuccess = document.getElementById('emailSuccessMessage');
-    const btnSubmit = document.getElementById('btnSubmitEmail');
-
-    if (!emailInput || !emailInput.value) return;
-
-    if (hpInput && hpInput.value !== '') {
-      if (emailForm) emailForm.classList.add('d-none');
-      if (emailSuccess) emailSuccess.classList.remove('d-none');
-      return;
-    }
-
-    if (btnSubmit) {
-      btnSubmit.disabled = true;
-      btnSubmit.innerHTML = '<b>Sending...</b>';
+  async function postResultsEmail({ firstName, lastName, institution, email, honeypot }) {
+    if (DEMO_TRIAL_MODE) {
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      return { status: 'success' };
     }
 
     const formData = new FormData();
-    formData.append('first_name', firstNameInput ? firstNameInput.value.trim() : '');
-    formData.append('last_name', lastNameInput ? lastNameInput.value.trim() : '');
-    formData.append('institution', institutionInput ? institutionInput.value.trim() : '');
-    formData.append('email', emailInput.value.trim());
-    formData.append('website_url_check', hpInput ? hpInput.value : '');
+    formData.append('first_name', firstName);
+    formData.append('last_name', lastName);
+    formData.append('institution', institution);
+    formData.append('email', email);
+    formData.append('website_url_check', honeypot);
     formData.append('jobname', 'protposer demo');
     formData.append('pdb', '1flv');
     formData.append('chain', 'A');
     formData.append('job_id', '001');
 
+    const response = await fetch('send_demo_mail.php', { method: 'POST', body: formData });
+    return response.json();
+  }
+
+  async function submitPopupEmail(event) {
+    event.preventDefault();
+
+    const firstNameInput = document.getElementById('popupFirstName');
+    const lastNameInput = document.getElementById('popupLastName');
+    const institutionInput = document.getElementById('popupInstitution');
+    const emailInput = document.getElementById('popupResultEmail');
+    const hpInput = document.getElementById('popupHpWebsite');
+    const popupError = document.getElementById('popupEmailError');
+    const btnSubmit = document.getElementById('popupSubmitBtn');
+
+    if (!emailInput || !emailInput.value) return;
+
+    if (hpInput && hpInput.value !== '') {
+      resultsEmailSubmitted = true;
+      showPopupSuccessState();
+      return;
+    }
+
+    if (popupError) {
+      popupError.textContent = '';
+      popupError.classList.add('d-none');
+    }
+
+    if (btnSubmit) {
+      btnSubmit.disabled = true;
+      btnSubmit.textContent = 'Sending...';
+    }
+
     try {
-      const response = await fetch('send_demo_mail.php', { method: 'POST', body: formData });
-      const data = await response.json();
+      const data = await postResultsEmail({
+        firstName: firstNameInput ? firstNameInput.value.trim() : '',
+        lastName: lastNameInput ? lastNameInput.value.trim() : '',
+        institution: institutionInput ? institutionInput.value.trim() : '',
+        email: emailInput.value.trim(),
+        honeypot: hpInput ? hpInput.value : ''
+      });
 
       if (data.status === 'success') {
-        if (emailForm) emailForm.classList.add('d-none');
-        if (emailSuccess) emailSuccess.classList.remove('d-none');
+        resultsEmailSubmitted = true;
+        showPopupSuccessState();
       } else {
-        alert(data.message || 'There was an issue sending the email. Please try again.');
+        if (popupError) {
+          popupError.textContent = data.message || 'There was an issue sending the email. Please try again.';
+          popupError.classList.remove('d-none');
+        }
         if (btnSubmit) {
           btnSubmit.disabled = false;
-          btnSubmit.innerHTML = '<b>Send</b>';
+          btnSubmit.textContent = 'Send';
         }
       }
     } catch (error) {
-      alert('Connection error with the server.');
+      if (popupError) {
+        popupError.textContent = 'Connection error with the server. Please try again.';
+        popupError.classList.remove('d-none');
+      }
       if (btnSubmit) {
         btnSubmit.disabled = false;
-        btnSubmit.innerHTML = '<b>Send</b>';
+        btnSubmit.textContent = 'Send';
       }
     }
   }
@@ -527,20 +603,9 @@
       }
     });
 
-    const emailForm = document.getElementById('emailCaptureForm');
-    if (emailForm) {
-      emailForm.reset();
-      emailForm.classList.remove('d-none');
-    }
-
-    const emailSuccess = document.getElementById('emailSuccessMessage');
-    if (emailSuccess) emailSuccess.classList.add('d-none');
-
-    const btnSubmit = document.getElementById('btnSubmitEmail');
-    if (btnSubmit) {
-      btnSubmit.disabled = false;
-      btnSubmit.innerHTML = '<b>Send</b>';
-    }
+    resultsEmailSubmitted = false;
+    resetPopupEmailForm();
+    hideSubmittedPopup();
 
     lockDemoForm();
     currentStep = 0;
@@ -551,13 +616,10 @@
   function repositionActiveTooltip() {
     const resContainer = document.getElementById('results-container');
     if (resContainer && !resContainer.classList.contains('d-none')) return;
+    if (currentStep >= DEMO_STEPS.length) return;
 
-    if (currentStep >= DEMO_STEPS.length) {
-      positionTooltip('launchPdb', 'left');
-    } else {
-      const step = DEMO_STEPS[currentStep];
-      if (step) positionTooltip(step.elementId, step.position);
-    }
+    const step = DEMO_STEPS[currentStep];
+    if (step) positionTooltip(step.elementId, step.position);
   }
 
   document.addEventListener('DOMContentLoaded', () => {
@@ -570,12 +632,21 @@
     document.getElementById('btn-restart-demo')?.addEventListener('click', resetDemo);
     document.getElementById('btn-newjob')?.addEventListener('click', resetDemo);
     document.getElementById('btn-newtry')?.addEventListener('click', resetDemo);
-    document.getElementById('emailCaptureForm')?.addEventListener('submit', submitResultsEmail);
+    document.getElementById('popupSeeResultsBtn')?.addEventListener('click', showResultsView);
+    document.getElementById('popupEmailForm')?.addEventListener('submit', submitPopupEmail);
 
     document.addEventListener('keydown', (event) => {
-      if (event.target?.closest('#emailCaptureForm')) return;
+      if (event.target?.closest('#popupEmailForm')) return;
       if (document.querySelector('.modal.show')) return;
       if (event.key === 'Enter') {
+        if (currentStep >= DEMO_STEPS.length) {
+          const popupSuccess = document.getElementById('popupSuccessState');
+          if (resultsEmailSubmitted && popupSuccess && !popupSuccess.classList.contains('d-none')) {
+            event.preventDefault();
+            showResultsView();
+          }
+          return;
+        }
         event.preventDefault();
         const btn = document.getElementById(currentStep === 0 ? 'start-btn' : 'tooltip-btn');
         if (btn && !btn.disabled) advanceDemo();
