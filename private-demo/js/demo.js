@@ -3,6 +3,7 @@
 
   // Set to false once send_demo_mail.php is deployed on the server
   const DEMO_TRIAL_MODE = true;
+  const CONTACT_POPUP_DELAY_MS = 5000;
 
   const DEMO_STEPS = [
     {
@@ -67,6 +68,9 @@
 
   let currentStep = 0;
   let typingTimer = null;
+  let contactPopupTimer = null;
+  let contactPopupShown = false;
+  let contactFormInteracted = false;
 
   function lockDemoForm() {
     document.querySelectorAll('input[name="radioInput"]').forEach((radio) => {
@@ -293,6 +297,45 @@
     }
   }
 
+  function clearContactPopupTimer() {
+    if (contactPopupTimer) {
+      clearTimeout(contactPopupTimer);
+      contactPopupTimer = null;
+    }
+  }
+
+  function openContactPopup() {
+    const overlay = document.getElementById('contact-popup-overlay');
+    const card = document.getElementById('contact-card');
+    if (!overlay || !card) return;
+
+    overlay.appendChild(card);
+    overlay.classList.remove('d-none');
+    document.getElementById('contactPopupCloseBtn')?.classList.remove('d-none');
+    document.getElementById('contactPopupDismissBtn')?.classList.remove('d-none');
+    document.getElementById('contactSuccessCloseBtn')?.classList.remove('d-none');
+    document.body.classList.add('contact-popup-open');
+    contactPopupShown = true;
+
+    const closeBtn = document.getElementById('contactPopupCloseBtn');
+    if (closeBtn) closeBtn.focus({ preventScroll: true });
+  }
+
+  function closeContactPopup() {
+    const overlay = document.getElementById('contact-popup-overlay');
+    const slot = document.getElementById('contact-card-slot');
+    const card = document.getElementById('contact-card');
+
+    if (slot && card && card.parentElement !== slot) {
+      slot.appendChild(card);
+    }
+    if (overlay) overlay.classList.add('d-none');
+    document.getElementById('contactPopupCloseBtn')?.classList.add('d-none');
+    document.getElementById('contactPopupDismissBtn')?.classList.add('d-none');
+    document.getElementById('contactSuccessCloseBtn')?.classList.add('d-none');
+    document.body.classList.remove('contact-popup-open');
+  }
+
   function showResultsView() {
     const tooltip = document.getElementById('demo-tooltip');
     const startPop = document.getElementById('demo-start');
@@ -311,7 +354,19 @@
     const resContainer = document.getElementById('results-container');
     if (resContainer) resContainer.classList.remove('d-none');
 
+    clearContactPopupTimer();
+    closeContactPopup();
     resetContactForm();
+    contactPopupShown = false;
+    contactFormInteracted = false;
+
+    contactPopupTimer = setTimeout(() => {
+      contactPopupTimer = null;
+      const resultsVisible = resContainer && !resContainer.classList.contains('d-none');
+      if (resultsVisible && !contactPopupShown && !contactFormInteracted) {
+        openContactPopup();
+      }
+    }, CONTACT_POPUP_DELAY_MS);
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -558,6 +613,10 @@
       }
     });
 
+    clearContactPopupTimer();
+    closeContactPopup();
+    contactPopupShown = false;
+    contactFormInteracted = false;
     resetContactForm();
 
     lockDemoForm();
@@ -590,9 +649,42 @@
     document.getElementById('btn-newtry')?.addEventListener('click', resetDemo);
     document.getElementById('contactForm')?.addEventListener('submit', submitContactForm);
 
+    const contactFormEl = document.getElementById('contactForm');
+    if (contactFormEl) {
+      contactFormEl.addEventListener('focusin', () => {
+        contactFormInteracted = true;
+      });
+      contactFormEl.addEventListener('input', () => {
+        contactFormInteracted = true;
+      });
+    }
+
+    document.getElementById('contactPopupCloseBtn')?.addEventListener('click', closeContactPopup);
+    document.getElementById('contactPopupDismissBtn')?.addEventListener('click', closeContactPopup);
+    document.getElementById('contactSuccessCloseBtn')?.addEventListener('click', closeContactPopup);
+
+    const contactOverlay = document.getElementById('contact-popup-overlay');
+    if (contactOverlay) {
+      contactOverlay.addEventListener('click', (event) => {
+        if (event.target === contactOverlay) closeContactPopup();
+      });
+    }
+
     document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        const overlay = document.getElementById('contact-popup-overlay');
+        if (overlay && !overlay.classList.contains('d-none')) {
+          event.preventDefault();
+          closeContactPopup();
+          return;
+        }
+      }
       if (event.target?.closest('#contactForm')) return;
       if (document.querySelector('.modal.show')) return;
+      const overlay = document.getElementById('contact-popup-overlay');
+      if (overlay && !overlay.classList.contains('d-none')) return;
+      const resContainer = document.getElementById('results-container');
+      if (resContainer && !resContainer.classList.contains('d-none')) return;
       if (event.key === 'Enter') {
         event.preventDefault();
         const btn = document.getElementById(currentStep === 0 ? 'start-btn' : 'tooltip-btn');
