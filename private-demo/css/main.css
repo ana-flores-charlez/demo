@@ -153,7 +153,7 @@ h1.navbar-brand:focus {
   z-index: 100005 !important;
 }
 
-/* Results View & Email Capture */
+/* Results View & Contact Form */
 .citation-banner {
   background-color: rgba(25, 135, 84, 0.04);
   z-index: 1;
@@ -181,13 +181,63 @@ h1.navbar-brand:focus {
   }
 }
 
-.email-capture-body {
-  max-width: 600px;
+.contact-card {
+  background-color: #ffffff;
+  border-top: 4px solid rgb(40, 193, 75) !important;
+}
+
+.contact-card-body {
+  max-width: 720px;
   margin: 0 auto;
 }
 
-.email-capture-title {
+.contact-card-header {
+  border-bottom: 1px solid #e9ecef;
+  padding-bottom: 18px;
+}
+
+.contact-card-title {
+  color: #104356;
+}
+
+.contact-card-subtitle {
+  max-width: 580px;
+  margin: 0 auto;
+  font-size: 0.96rem;
+  line-height: 1.5;
+}
+
+.contact-card .form-label {
+  color: #104356;
+  font-size: 0.92rem;
+}
+
+.contact-card .form-control:focus,
+.contact-card .form-select:focus {
+  border-color: rgb(40, 193, 75);
+  box-shadow: 0 0 0 0.25rem rgba(40, 193, 75, 0.2);
+}
+
+.contact-submit-btn {
+  font-weight: 700;
+  padding: 10px 36px;
+  min-width: 200px;
+}
+
+.contact-direct-note {
+  border-top: 1px solid #eef2f5;
+  padding-top: 16px;
+}
+
+.contact-direct-link {
+  color: #104356;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.contact-direct-link:hover {
   color: rgb(40, 193, 75);
+  text-decoration: underline;
 }
 
 .honeypot-field {

@@ -1,6 +1,9 @@
 (() => {
   'use strict';
 
+  // Set to false once send_demo_mail.php is deployed on the server
+  const DEMO_TRIAL_MODE = true;
+
   const DEMO_STEPS = [
     {
       elementId: 'inputStructure',
@@ -267,6 +270,29 @@
     }, 60);
   }
 
+  function resetContactForm() {
+    const contactForm = document.getElementById('contactForm');
+    if (contactForm) {
+      contactForm.reset();
+      contactForm.classList.remove('d-none');
+    }
+
+    const contactSuccess = document.getElementById('contactSuccessMessage');
+    if (contactSuccess) contactSuccess.classList.add('d-none');
+
+    const contactError = document.getElementById('contactErrorMessage');
+    if (contactError) {
+      contactError.textContent = '';
+      contactError.classList.add('d-none');
+    }
+
+    const btnSubmit = document.getElementById('btnSubmitContact');
+    if (btnSubmit) {
+      btnSubmit.disabled = false;
+      btnSubmit.textContent = 'Send Message';
+    }
+  }
+
   function showResultsView() {
     const tooltip = document.getElementById('demo-tooltip');
     const startPop = document.getElementById('demo-start');
@@ -285,20 +311,7 @@
     const resContainer = document.getElementById('results-container');
     if (resContainer) resContainer.classList.remove('d-none');
 
-    const emailForm = document.getElementById('emailCaptureForm');
-    if (emailForm) {
-      emailForm.reset();
-      emailForm.classList.remove('d-none');
-    }
-
-    const emailSuccess = document.getElementById('emailSuccessMessage');
-    if (emailSuccess) emailSuccess.classList.add('d-none');
-
-    const btnSubmit = document.getElementById('btnSubmitEmail');
-    if (btnSubmit) {
-      btnSubmit.disabled = false;
-      btnSubmit.innerHTML = '<b>Send</b>';
-    }
+    resetContactForm();
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -437,62 +450,81 @@
     showStepTooltip(currentStep);
   }
 
-  async function submitResultsEmail(event) {
+  async function submitContactForm(event) {
     event.preventDefault();
 
-    const firstNameInput = document.getElementById('userFirstName');
-    const lastNameInput = document.getElementById('userLastName');
-    const institutionInput = document.getElementById('userInstitution');
-    const emailInput = document.getElementById('userResultEmail');
-    const hpInput = document.getElementById('hp_website');
+    const firstNameInput = document.getElementById('contactFirstName');
+    const lastNameInput = document.getElementById('contactLastName');
+    const institutionInput = document.getElementById('contactInstitution');
+    const emailInput = document.getElementById('contactEmail');
+    const topicInput = document.getElementById('contactTopic');
+    const messageInput = document.getElementById('contactMessage');
+    const hpInput = document.getElementById('contactHpWebsite');
 
-    const emailForm = document.getElementById('emailCaptureForm');
-    const emailSuccess = document.getElementById('emailSuccessMessage');
-    const btnSubmit = document.getElementById('btnSubmitEmail');
+    const contactForm = document.getElementById('contactForm');
+    const contactSuccess = document.getElementById('contactSuccessMessage');
+    const contactError = document.getElementById('contactErrorMessage');
+    const btnSubmit = document.getElementById('btnSubmitContact');
 
     if (!emailInput || !emailInput.value) return;
 
     if (hpInput && hpInput.value !== '') {
-      if (emailForm) emailForm.classList.add('d-none');
-      if (emailSuccess) emailSuccess.classList.remove('d-none');
+      if (contactForm) contactForm.classList.add('d-none');
+      if (contactSuccess) contactSuccess.classList.remove('d-none');
       return;
+    }
+
+    if (contactError) {
+      contactError.textContent = '';
+      contactError.classList.add('d-none');
     }
 
     if (btnSubmit) {
       btnSubmit.disabled = true;
-      btnSubmit.innerHTML = '<b>Sending...</b>';
+      btnSubmit.textContent = 'Sending...';
     }
 
-    const formData = new FormData();
-    formData.append('first_name', firstNameInput ? firstNameInput.value.trim() : '');
-    formData.append('last_name', lastNameInput ? lastNameInput.value.trim() : '');
-    formData.append('institution', institutionInput ? institutionInput.value.trim() : '');
-    formData.append('email', emailInput.value.trim());
-    formData.append('website_url_check', hpInput ? hpInput.value : '');
-    formData.append('jobname', 'protposer demo');
-    formData.append('pdb', '1flv');
-    formData.append('chain', 'A');
-    formData.append('job_id', '001');
-
     try {
-      const response = await fetch('send_demo_mail.php', { method: 'POST', body: formData });
-      const data = await response.json();
+      let data;
+      if (DEMO_TRIAL_MODE) {
+        await new Promise((resolve) => setTimeout(resolve, 400));
+        data = { status: 'success' };
+      } else {
+        const formData = new FormData();
+        formData.append('first_name', firstNameInput ? firstNameInput.value.trim() : '');
+        formData.append('last_name', lastNameInput ? lastNameInput.value.trim() : '');
+        formData.append('institution', institutionInput ? institutionInput.value.trim() : '');
+        formData.append('email', emailInput.value.trim());
+        formData.append('inquiry_type', topicInput ? topicInput.value : '');
+        formData.append('message', messageInput ? messageInput.value.trim() : '');
+        formData.append('website_url_check', hpInput ? hpInput.value : '');
+        formData.append('source', 'private-demo');
+
+        const response = await fetch('send_demo_mail.php', { method: 'POST', body: formData });
+        data = await response.json();
+      }
 
       if (data.status === 'success') {
-        if (emailForm) emailForm.classList.add('d-none');
-        if (emailSuccess) emailSuccess.classList.remove('d-none');
+        if (contactForm) contactForm.classList.add('d-none');
+        if (contactSuccess) contactSuccess.classList.remove('d-none');
       } else {
-        alert(data.message || 'There was an issue sending the email. Please try again.');
+        if (contactError) {
+          contactError.textContent = data.message || 'There was an issue sending your message. Please try again.';
+          contactError.classList.remove('d-none');
+        }
         if (btnSubmit) {
           btnSubmit.disabled = false;
-          btnSubmit.innerHTML = '<b>Send</b>';
+          btnSubmit.textContent = 'Send Message';
         }
       }
     } catch (error) {
-      alert('Connection error with the server.');
+      if (contactError) {
+        contactError.textContent = 'Connection error with the server. Please try again.';
+        contactError.classList.remove('d-none');
+      }
       if (btnSubmit) {
         btnSubmit.disabled = false;
-        btnSubmit.innerHTML = '<b>Send</b>';
+        btnSubmit.textContent = 'Send Message';
       }
     }
   }
@@ -526,20 +558,7 @@
       }
     });
 
-    const emailForm = document.getElementById('emailCaptureForm');
-    if (emailForm) {
-      emailForm.reset();
-      emailForm.classList.remove('d-none');
-    }
-
-    const emailSuccess = document.getElementById('emailSuccessMessage');
-    if (emailSuccess) emailSuccess.classList.add('d-none');
-
-    const btnSubmit = document.getElementById('btnSubmitEmail');
-    if (btnSubmit) {
-      btnSubmit.disabled = false;
-      btnSubmit.innerHTML = '<b>Send</b>';
-    }
+    resetContactForm();
 
     lockDemoForm();
     currentStep = 0;
@@ -569,10 +588,10 @@
     document.getElementById('btn-restart-demo')?.addEventListener('click', resetDemo);
     document.getElementById('btn-newjob')?.addEventListener('click', resetDemo);
     document.getElementById('btn-newtry')?.addEventListener('click', resetDemo);
-    document.getElementById('emailCaptureForm')?.addEventListener('submit', submitResultsEmail);
+    document.getElementById('contactForm')?.addEventListener('submit', submitContactForm);
 
     document.addEventListener('keydown', (event) => {
-      if (event.target?.closest('#emailCaptureForm')) return;
+      if (event.target?.closest('#contactForm')) return;
       if (document.querySelector('.modal.show')) return;
       if (event.key === 'Enter') {
         event.preventDefault();
