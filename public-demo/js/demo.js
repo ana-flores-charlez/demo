@@ -3,6 +3,7 @@
 
   // Set to false once send_demo_mail.php is deployed on the server
   const DEMO_TRIAL_MODE = true;
+  const CONTACT_POPUP_DELAY_MS = 5000;
 
   const DEMO_STEPS = [
     {
@@ -68,6 +69,9 @@
   let currentStep = 0;
   let typingTimer = null;
   let resultsEmailSubmitted = false;
+  let contactPopupTimer = null;
+  let contactPopupShown = false;
+  let contactFormInteracted = false;
 
   function lockDemoForm() {
     document.querySelectorAll('input[name="radioInput"]').forEach((radio) => {
@@ -336,6 +340,68 @@
     if (popupSuccess) popupSuccess.classList.remove('d-none');
   }
 
+  function resetContactForm() {
+    const contactForm = document.getElementById('contactForm');
+    if (contactForm) {
+      contactForm.reset();
+      contactForm.classList.remove('d-none');
+    }
+
+    const contactSuccess = document.getElementById('contactSuccessMessage');
+    if (contactSuccess) contactSuccess.classList.add('d-none');
+
+    const contactError = document.getElementById('contactErrorMessage');
+    if (contactError) {
+      contactError.textContent = '';
+      contactError.classList.add('d-none');
+    }
+
+    const btnSubmit = document.getElementById('btnSubmitContact');
+    if (btnSubmit) {
+      btnSubmit.disabled = false;
+      btnSubmit.textContent = 'Send Message';
+    }
+  }
+
+  function clearContactPopupTimer() {
+    if (contactPopupTimer) {
+      clearTimeout(contactPopupTimer);
+      contactPopupTimer = null;
+    }
+  }
+
+  function openContactPopup() {
+    const overlay = document.getElementById('contact-popup-overlay');
+    const card = document.getElementById('contact-card');
+    if (!overlay || !card) return;
+
+    overlay.appendChild(card);
+    overlay.classList.remove('d-none');
+    document.getElementById('contactPopupCloseBtn')?.classList.remove('d-none');
+    document.getElementById('contactPopupDismissBtn')?.classList.remove('d-none');
+    document.getElementById('contactSuccessCloseBtn')?.classList.remove('d-none');
+    document.body.classList.add('contact-popup-open');
+    contactPopupShown = true;
+
+    const closeBtn = document.getElementById('contactPopupCloseBtn');
+    if (closeBtn) closeBtn.focus({ preventScroll: true });
+  }
+
+  function closeContactPopup() {
+    const overlay = document.getElementById('contact-popup-overlay');
+    const slot = document.getElementById('contact-card-slot');
+    const card = document.getElementById('contact-card');
+
+    if (slot && card && card.parentElement !== slot) {
+      slot.appendChild(card);
+    }
+    if (overlay) overlay.classList.add('d-none');
+    document.getElementById('contactPopupCloseBtn')?.classList.add('d-none');
+    document.getElementById('contactPopupDismissBtn')?.classList.add('d-none');
+    document.getElementById('contactSuccessCloseBtn')?.classList.add('d-none');
+    document.body.classList.remove('contact-popup-open');
+  }
+
   function showResultsView() {
     const tooltip = document.getElementById('demo-tooltip');
     const startPop = document.getElementById('demo-start');
@@ -354,6 +420,20 @@
 
     const resContainer = document.getElementById('results-container');
     if (resContainer) resContainer.classList.remove('d-none');
+
+    clearContactPopupTimer();
+    closeContactPopup();
+    resetContactForm();
+    contactPopupShown = false;
+    contactFormInteracted = false;
+
+    contactPopupTimer = setTimeout(() => {
+      contactPopupTimer = null;
+      const resultsVisible = resContainer && !resContainer.classList.contains('d-none');
+      if (resultsVisible && !contactPopupShown && !contactFormInteracted) {
+        openContactPopup();
+      }
+    }, CONTACT_POPUP_DELAY_MS);
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -574,6 +654,85 @@
     }
   }
 
+  async function submitContactForm(event) {
+    event.preventDefault();
+
+    const firstNameInput = document.getElementById('contactFirstName');
+    const lastNameInput = document.getElementById('contactLastName');
+    const institutionInput = document.getElementById('contactInstitution');
+    const emailInput = document.getElementById('contactEmail');
+    const topicInput = document.getElementById('contactTopic');
+    const messageInput = document.getElementById('contactMessage');
+    const hpInput = document.getElementById('contactHpWebsite');
+
+    const contactForm = document.getElementById('contactForm');
+    const contactSuccess = document.getElementById('contactSuccessMessage');
+    const contactError = document.getElementById('contactErrorMessage');
+    const btnSubmit = document.getElementById('btnSubmitContact');
+
+    if (!emailInput || !emailInput.value) return;
+
+    if (hpInput && hpInput.value !== '') {
+      if (contactForm) contactForm.classList.add('d-none');
+      if (contactSuccess) contactSuccess.classList.remove('d-none');
+      return;
+    }
+
+    if (contactError) {
+      contactError.textContent = '';
+      contactError.classList.add('d-none');
+    }
+
+    if (btnSubmit) {
+      btnSubmit.disabled = true;
+      btnSubmit.textContent = 'Sending...';
+    }
+
+    try {
+      let data;
+      if (DEMO_TRIAL_MODE) {
+        await new Promise((resolve) => setTimeout(resolve, 400));
+        data = { status: 'success' };
+      } else {
+        const formData = new FormData();
+        formData.append('first_name', firstNameInput ? firstNameInput.value.trim() : '');
+        formData.append('last_name', lastNameInput ? lastNameInput.value.trim() : '');
+        formData.append('institution', institutionInput ? institutionInput.value.trim() : '');
+        formData.append('email', emailInput.value.trim());
+        formData.append('inquiry_type', topicInput ? topicInput.value : '');
+        formData.append('message', messageInput ? messageInput.value.trim() : '');
+        formData.append('website_url_check', hpInput ? hpInput.value : '');
+        formData.append('source', 'public-demo');
+
+        const response = await fetch('send_demo_mail.php', { method: 'POST', body: formData });
+        data = await response.json();
+      }
+
+      if (data.status === 'success') {
+        if (contactForm) contactForm.classList.add('d-none');
+        if (contactSuccess) contactSuccess.classList.remove('d-none');
+      } else {
+        if (contactError) {
+          contactError.textContent = data.message || 'There was an issue sending your message. Please try again.';
+          contactError.classList.remove('d-none');
+        }
+        if (btnSubmit) {
+          btnSubmit.disabled = false;
+          btnSubmit.textContent = 'Send Message';
+        }
+      }
+    } catch (error) {
+      if (contactError) {
+        contactError.textContent = 'Connection error with the server. Please try again.';
+        contactError.classList.remove('d-none');
+      }
+      if (btnSubmit) {
+        btnSubmit.disabled = false;
+        btnSubmit.textContent = 'Send Message';
+      }
+    }
+  }
+
   function resetDemo() {
     if (typingTimer) {
       clearInterval(typingTimer);
@@ -606,6 +765,11 @@
     resultsEmailSubmitted = false;
     resetPopupEmailForm();
     hideSubmittedPopup();
+    clearContactPopupTimer();
+    closeContactPopup();
+    contactPopupShown = false;
+    contactFormInteracted = false;
+    resetContactForm();
 
     lockDemoForm();
     currentStep = 0;
@@ -634,10 +798,44 @@
     document.getElementById('btn-newtry')?.addEventListener('click', resetDemo);
     document.getElementById('popupSeeResultsBtn')?.addEventListener('click', showResultsView);
     document.getElementById('popupEmailForm')?.addEventListener('submit', submitPopupEmail);
+    document.getElementById('contactForm')?.addEventListener('submit', submitContactForm);
+
+    const contactFormEl = document.getElementById('contactForm');
+    if (contactFormEl) {
+      contactFormEl.addEventListener('focusin', () => {
+        contactFormInteracted = true;
+      });
+      contactFormEl.addEventListener('input', () => {
+        contactFormInteracted = true;
+      });
+    }
+
+    document.getElementById('contactPopupCloseBtn')?.addEventListener('click', closeContactPopup);
+    document.getElementById('contactPopupDismissBtn')?.addEventListener('click', closeContactPopup);
+    document.getElementById('contactSuccessCloseBtn')?.addEventListener('click', closeContactPopup);
+
+    const contactOverlay = document.getElementById('contact-popup-overlay');
+    if (contactOverlay) {
+      contactOverlay.addEventListener('click', (event) => {
+        if (event.target === contactOverlay) closeContactPopup();
+      });
+    }
 
     document.addEventListener('keydown', (event) => {
-      if (event.target?.closest('#popupEmailForm')) return;
+      if (event.key === 'Escape') {
+        const overlay = document.getElementById('contact-popup-overlay');
+        if (overlay && !overlay.classList.contains('d-none')) {
+          event.preventDefault();
+          closeContactPopup();
+          return;
+        }
+      }
+      if (event.target?.closest('#popupEmailForm, #contactForm')) return;
       if (document.querySelector('.modal.show')) return;
+      const overlay = document.getElementById('contact-popup-overlay');
+      if (overlay && !overlay.classList.contains('d-none')) return;
+      const resContainer = document.getElementById('results-container');
+      if (resContainer && !resContainer.classList.contains('d-none')) return;
       if (event.key === 'Enter') {
         if (currentStep >= DEMO_STEPS.length) {
           const popupSuccess = document.getElementById('popupSuccessState');

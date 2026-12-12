@@ -153,7 +153,7 @@ h1.navbar-brand:focus {
   z-index: 100005 !important;
 }
 
-/* Results View */
+/* Results View & Contact Form */
 .citation-banner {
   background-color: rgba(25, 135, 84, 0.04);
   z-index: 1;
@@ -178,6 +178,187 @@ h1.navbar-brand:focus {
 @media (max-width: 767.98px) {
   .results-iframe {
     height: 600px;
+  }
+}
+
+.contact-card {
+  position: relative;
+  background-color: #ffffff;
+  border-top: 4px solid rgb(40, 193, 75) !important;
+}
+
+.contact-card-body {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.contact-card-header {
+  border-bottom: 1px solid #e9ecef;
+  padding-bottom: 18px;
+}
+
+.contact-card-title {
+  color: #104356;
+}
+
+.contact-card-subtitle {
+  max-width: 580px;
+  margin: 0 auto;
+  font-size: 0.96rem;
+  line-height: 1.5;
+}
+
+.contact-card .form-label {
+  color: #104356;
+  font-size: 0.92rem;
+}
+
+.contact-card .form-control:focus,
+.contact-card .form-select:focus {
+  border-color: rgb(40, 193, 75);
+  box-shadow: 0 0 0 0.25rem rgba(40, 193, 75, 0.2);
+}
+
+.contact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.contact-submit-btn {
+  font-weight: 700;
+  padding: 10px 36px;
+  min-width: 200px;
+}
+
+.contact-dismiss-btn {
+  font-weight: 600;
+  padding: 10px 24px;
+  box-shadow: none;
+}
+
+.contact-direct-note {
+  border-top: 1px solid #eef2f5;
+  padding-top: 16px;
+}
+
+.contact-direct-link {
+  color: #104356;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.contact-direct-link:hover {
+  color: rgb(40, 193, 75);
+  text-decoration: underline;
+}
+
+/* Contact Form Centered Popup Overlay */
+body.contact-popup-open {
+  overflow: hidden;
+}
+
+.contact-popup-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100004;
+  background: rgba(16, 67, 86, 0.55);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  overflow-y: auto;
+  animation: contactOverlayFadeIn 0.22s ease-out;
+}
+
+.contact-popup-overlay .contact-card {
+  width: min(840px, 92vw);
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  margin: 0 !important;
+  border-radius: 12px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3) !important;
+  animation: contactDialogPopIn 0.25s ease-out;
+}
+
+.contact-popup-overlay .contact-card-header {
+  padding-right: 36px;
+  padding-left: 36px;
+}
+
+.contact-popup-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid #d5dde3;
+  background: #f8f9fa;
+  color: #104356;
+  font-size: 24px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 2;
+  transition: background 0.18s, color 0.18s, border-color 0.18s, transform 0.18s;
+}
+
+.contact-popup-close:hover {
+  background: #e9ecef;
+  color: #000000;
+  border-color: #adb5bd;
+  transform: scale(1.06);
+}
+
+.contact-popup-close:focus-visible {
+  outline: 3px solid rgb(40, 193, 75);
+  outline-offset: 2px;
+}
+
+@keyframes contactOverlayFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes contactDialogPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 575.98px) {
+  .contact-popup-overlay {
+    padding: 14px;
+    align-items: flex-start;
+  }
+
+  .contact-popup-overlay .contact-card {
+    width: 100%;
+    max-height: none;
+  }
+
+  .contact-popup-overlay .contact-card-header {
+    padding-right: 28px;
+    padding-left: 0;
+    text-align: left !important;
+  }
+
+  .contact-actions button {
+    width: 100%;
   }
 }
 
