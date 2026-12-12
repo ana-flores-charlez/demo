@@ -1,19 +1,25 @@
 /*
  * Protposer 1.2 Public Demo — Main Stylesheet
- * Preserves original Protposer visual identity, colors, shapes, and demo widget styling.
+ * Preserves original Protposer visual identity, colors, shapes, and demo widget styling,
+ * with vivid orange (#ff9900), blue (#0089ce / #0079b6) popups & results banner, and light blue (#B2EBFF) background fade.
  */
+
+:root {
+  --bs-success: #ff9900;
+  --bs-success-rgb: 255, 153, 0;
+}
 
 body {
   font-family: 'Roboto', sans-serif !important;
 }
 
 body#formBody {
-  background: rgba(248, 248, 248, 1);
+  background: #f2fbff;
   background: linear-gradient(
-    rgba(248, 248, 248, 1) 0%,
-    rgba(248, 248, 248, 1) 20%,
-    rgba(224, 239, 249, 1) 69%,
-    rgba(204, 219, 229, 1) 100%
+    rgba(255, 255, 255, 1) 0%,
+    rgba(242, 251, 255, 1) 40%,
+    rgba(210, 243, 255, 1) 80%,
+    rgba(178, 235, 255, 1) 100%
   );
   width: 100%;
   min-height: 100vh;
@@ -34,7 +40,7 @@ h1.navbar-brand:focus {
   font-weight: bold;
   padding-bottom: 0;
   margin-right: 1.5em;
-  color: rgb(40, 193, 75);
+  color: #ff9900;
   text-shadow: 0 0 7px #fff;
   margin-bottom: 15px;
   cursor: default;
@@ -70,13 +76,13 @@ h1.navbar-brand:focus {
 
 .btn-main,
 .btn-main:active {
-  background-color: rgb(40, 193, 75) !important;
-  border-color: rgb(40, 193, 75) !important;
+  background-color: #ff9900 !important;
+  border-color: #ff9900 !important;
 }
 
 .btn-main:hover {
-  background-color: rgb(68, 210, 100);
-  border-color: rgb(68, 210, 100);
+  background-color: #ffad33 !important;
+  border-color: #ffad33 !important;
 }
 
 .btn-main.disabled,
@@ -86,20 +92,24 @@ h1.navbar-brand:focus {
   opacity: 0.3;
 }
 
-.btn-outline-primary {
-  border-color: rgb(40, 193, 75);
-  color: rgb(40, 193, 75);
+.btn-outline-primary,
+.btn-outline-success {
+  border-color: #ff9900;
+  color: #ff9900;
 }
 
 .btn-outline-primary:hover,
-.btn-outline-primary:active {
-  background-color: rgb(40, 193, 75) !important;
-  border-color: rgb(40, 193, 75) !important;
+.btn-outline-primary:active,
+.btn-outline-success:hover,
+.btn-outline-success:active {
+  background-color: #ff9900 !important;
+  border-color: #ff9900 !important;
+  color: #ffffff !important;
 }
 
 .form-check-input:checked {
-  background-color: rgb(40, 193, 75);
-  border-color: rgb(40, 193, 75);
+  background-color: #ff9900;
+  border-color: #ff9900;
 }
 
 /* Cards & Input Form */
@@ -154,9 +164,29 @@ h1.navbar-brand:focus {
 }
 
 /* Results View & Contact Form */
+#results-container .card-header.bg-success {
+  background-color: #0079b6 !important;
+}
+
 .citation-banner {
-  background-color: rgba(25, 135, 84, 0.04);
+  background-color: rgba(0, 137, 206, 0.05);
   z-index: 1;
+}
+
+.citation-banner .text-success {
+  color: #0089ce !important;
+}
+
+.citation-banner .btn-outline-success {
+  border-color: #0089ce;
+  color: #0089ce;
+}
+
+.citation-banner .btn-outline-success:hover,
+.citation-banner .btn-outline-success:active {
+  background-color: #0089ce !important;
+  border-color: #0089ce !important;
+  color: #ffffff !important;
 }
 
 .citation-lead {
@@ -184,7 +214,7 @@ h1.navbar-brand:focus {
 .contact-card {
   position: relative;
   background-color: #ffffff;
-  border-top: 4px solid rgb(40, 193, 75) !important;
+  border-top: 4px solid #ff9900 !important;
 }
 
 .contact-card-body {
@@ -215,8 +245,14 @@ h1.navbar-brand:focus {
 
 .contact-card .form-control:focus,
 .contact-card .form-select:focus {
-  border-color: rgb(40, 193, 75);
-  box-shadow: 0 0 0 0.25rem rgba(40, 193, 75, 0.2);
+  border-color: #ff9900;
+  box-shadow: 0 0 0 0.25rem rgba(255, 153, 0, 0.2);
+}
+
+#contactSuccessMessage.alert-success {
+  background-color: rgba(255, 153, 0, 0.12);
+  border-color: rgba(255, 153, 0, 0.4);
+  color: #8a5300;
 }
 
 .contact-actions {
@@ -250,7 +286,7 @@ h1.navbar-brand:focus {
 }
 
 .contact-direct-link:hover {
-  color: rgb(40, 193, 75);
+  color: #ff9900;
   text-decoration: underline;
 }
 
@@ -316,7 +352,7 @@ body.contact-popup-open {
 }
 
 .contact-popup-close:focus-visible {
-  outline: 3px solid rgb(40, 193, 75);
+  outline: 3px solid #ff9900;
   outline-offset: 2px;
 }
 
@@ -372,7 +408,7 @@ body.contact-popup-open {
   position: absolute;
   z-index: 100000;
   background: #ffffff;
-  border: 2px solid #0056b3;
+  border: 2px solid #0089ce;
   border-radius: 8px;
   padding: 14px 18px;
   box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
@@ -385,7 +421,7 @@ body.contact-popup-open {
 #demo-tooltip h5,
 #demo-start h5 {
   margin: 0 0 6px 0;
-  color: #0056b3;
+  color: #0089ce;
   font-size: 15px;
   font-weight: bold;
 }
@@ -400,7 +436,7 @@ body.contact-popup-open {
 
 #demo-tooltip button,
 #demo-start button {
-  background: #28a745;
+  background: #ff9900;
   color: white;
   border: none;
   padding: 8px 14px;
@@ -414,7 +450,7 @@ body.contact-popup-open {
 
 #demo-tooltip button:hover,
 #demo-start button:hover {
-  background: #218838;
+  background: #e08600;
 }
 
 #demo-tooltip #prev-btn {
@@ -489,7 +525,7 @@ body.demo-modal-open {
   max-height: calc(100vh - 48px);
   overflow-y: auto;
   background: #ffffff;
-  border: 2px solid #0056b3;
+  border: 2px solid #0089ce;
   border-radius: 12px;
   padding: 36px 44px;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
@@ -504,7 +540,7 @@ body.demo-modal-open {
 
 .demo-submitted-dialog h3 {
   margin: 0 0 8px 0;
-  color: #0056b3;
+  color: #0089ce;
   font-size: 1.75rem;
   font-weight: 700;
 }
@@ -528,17 +564,20 @@ body.demo-modal-open {
 }
 
 .demo-submitted-dialog .form-control:focus {
-  border-color: rgb(40, 193, 75);
-  box-shadow: 0 0 0 0.25rem rgba(40, 193, 75, 0.2);
+  border-color: #ff9900;
+  box-shadow: 0 0 0 0.25rem rgba(255, 153, 0, 0.2);
 }
 
 .demo-submitted-dialog .alert-success {
   font-size: 1.05rem;
   line-height: 1.6;
+  background-color: rgba(255, 153, 0, 0.12);
+  border-color: rgba(255, 153, 0, 0.4);
+  color: #8a5300;
 }
 
 .demo-submitted-dialog .demo-btn-primary {
-  background: #28a745;
+  background: #ff9900;
   color: #ffffff;
   border: none;
   padding: 11px 36px;
@@ -547,13 +586,13 @@ body.demo-modal-open {
   font-size: 1rem;
   cursor: pointer;
   min-width: 200px;
-  box-shadow: 0 6px 14px rgba(40, 167, 69, 0.28);
+  box-shadow: 0 6px 14px rgba(255, 153, 0, 0.28);
   transition: background 0.2s, box-shadow 0.2s;
 }
 
 .demo-submitted-dialog .demo-btn-primary:hover {
-  background: #218838;
-  box-shadow: 0 4px 10px rgba(33, 136, 56, 0.32);
+  background: #e08600;
+  box-shadow: 0 4px 10px rgba(224, 134, 0, 0.32);
 }
 
 .demo-submitted-dialog .demo-btn-primary:disabled {
@@ -618,7 +657,7 @@ body.demo-modal-open {
   left: 50%;
   transform: translateX(-50%);
   border-width: 12px 8px 0 8px;
-  border-color: #0056b3 transparent transparent transparent;
+  border-color: #0089ce transparent transparent transparent;
 }
 
 .demo-pop.arrow-top::before {
@@ -626,7 +665,7 @@ body.demo-modal-open {
   left: 50%;
   transform: translateX(-50%);
   border-width: 0 8px 12px 8px;
-  border-color: transparent transparent #0056b3 transparent;
+  border-color: transparent transparent #0089ce transparent;
 }
 
 .demo-pop.arrow-left::before {
@@ -634,7 +673,7 @@ body.demo-modal-open {
   left: -12px;
   transform: translateY(-50%);
   border-width: 8px 12px 8px 0;
-  border-color: transparent #0056b3 transparent transparent;
+  border-color: transparent #0089ce transparent transparent;
 }
 
 .demo-pop.arrow-right::before {
@@ -642,13 +681,13 @@ body.demo-modal-open {
   right: -12px;
   transform: translateY(-50%);
   border-width: 8px 0 8px 12px;
-  border-color: transparent transparent transparent #0056b3;
+  border-color: transparent transparent transparent #0089ce;
 }
 
 /* Active Field Highlight */
 .demo-active-field {
-  outline: 3px solid #28a745 !important;
-  box-shadow: 0 0 12px rgba(40, 167, 69, 0.6) !important;
+  outline: 3px solid #ff9900 !important;
+  box-shadow: 0 0 12px rgba(255, 153, 0, 0.6) !important;
 }
 
 .demo-icon {
@@ -676,7 +715,7 @@ body.demo-modal-open {
   pointer-events: none;
   z-index: 99999;
   border-radius: 6px;
-  outline: 3px solid #28a745;
-  box-shadow: 0 0 12px rgba(40, 167, 69, 0.6);
+  outline: 3px solid #ff9900;
+  box-shadow: 0 0 12px rgba(255, 153, 0, 0.6);
   display: none;
 }
